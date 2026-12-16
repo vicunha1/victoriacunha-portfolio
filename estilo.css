@@ -114,3 +114,9 @@ footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pa
   .sophia{flex-direction:column}
   .botao{padding:11px 15px; font-size:13px}
 }
+
+/* Contraste do logo branco do Time History's */
+.card.history img{background:#1a1a1a; border-radius:16px; padding:8px}
+.card.history:hover,.card.history.ativo{background:#1a1a1a; border-color:#dcdcdc; color:#fff}
+.card.history:hover span,.card.history.ativo span{color:#dcdcdc}
+.card.history:hover small,.card.history.ativo small{color:#f2f2f2}
