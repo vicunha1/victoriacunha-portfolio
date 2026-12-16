@@ -1,638 +1,116 @@
-* { 
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+:root{
+  --azul:#091f5b; --azul-escuro:#04174b; --azul-claro:#365dc7;
+  --azul-suave:#b9c8ff; --texto:#dbe5ff; --marrom:#82502c;
+  --marrom-claro:#975e34; --caramelo:#c37b48; --creme:#fff8f1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:'Poppins',system-ui,sans-serif; color:#fff;
+  background:radial-gradient(circle at 92% 0,var(--azul-claro) 0,transparent 38%),
+             linear-gradient(165deg,#0a2a7a,var(--azul) 58%,var(--azul-escuro));
+  background-attachment:fixed;
+}
+.topo{
+  position:sticky; top:0; z-index:10;
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:14px 20px; background:rgba(4,23,75,.94);
+  border-bottom:1px solid rgba(255,255,255,.16); backdrop-filter:blur(8px);
+}
+.logo{color:#fff; text-decoration:none; font-weight:800; letter-spacing:.07em; font-size:13px; white-space:nowrap}
+.menu{display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end}
+.menu a{color:var(--azul-suave); text-decoration:none; border-radius:999px; padding:7px 11px; font-size:13px; font-weight:700}
+.menu a:hover,.menu a.ativo{background:#fff; color:var(--azul)}
+section{scroll-margin-top:76px}
+.hero{padding:64px 22px 54px; max-width:980px; margin:0 auto}
+.kicker{margin:0; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--azul-suave); font-weight:700}
+.hero h1{margin:14px 0; font-family:'Abril Fatface',Georgia,serif; font-weight:400; font-size:clamp(52px,11vw,96px); line-height:1.02}
+.hero-texto{margin:0; font-size:17px; line-height:1.65; color:var(--texto); max-width:34em}
+.acoes{display:flex; gap:10px; flex-wrap:wrap; margin-top:26px}
+.botao{background:#fff; color:var(--azul); text-decoration:none; border:1px solid #fff; border-radius:999px; padding:12px 19px; font-size:14px; font-weight:800}
+.botao.vazado{background:transparent; color:#fff; border-color:#8fa6ec}
+.secao{padding:54px 22px; max-width:980px; margin:0 auto; border-top:1px solid rgba(255,255,255,.14)}
+.secao h2{margin:10px 0 12px; font-family:'Abril Fatface',Georgia,serif; font-weight:400; font-size:clamp(32px,6vw,48px)}
+.secao p{margin:0; font-size:15px; line-height:1.7; color:var(--texto); max-width:44em}
+.habilidades{display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; margin:22px 0 0}
+.habilidades li{border:1px solid #3d5cb8; background:rgba(255,255,255,.08); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:700}
+.cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:26px}
+.card{
+  appearance:none; text-align:left; cursor:pointer; font:inherit; color:#fff;
+  background:rgba(255,255,255,.08); border:1px solid #3d5cb8; border-radius:18px; padding:20px;
+}
+.card:hover,.card.ativo{background:#fff; color:var(--azul)}
+.card img{width:72px; height:72px; object-fit:contain; display:block; margin-bottom:14px}
+.card strong{display:block; font-size:19px}
+.card span{display:block; margin-top:4px; font-size:12px; color:var(--azul-suave)}
+.card:hover span,.card.ativo span{color:var(--azul-claro)}
+.card small{display:block; margin-top:9px; font-size:13px; line-height:1.55; color:var(--texto)}
+.card:hover small,.card.ativo small{color:#465273}
+.card.marrom{background:var(--creme); border-color:#e8c39a; color:#3d2716}
+.card.marrom strong{color:var(--marrom)}
+.card.marrom span{color:var(--marrom-claro)}
+.card.marrom small{color:#6b4a2f}
+.painel{margin-top:18px; background:#fff; color:#101a33; border-radius:20px; overflow:hidden}
+.painel:empty{display:none}
+.painel.correcting{background:var(--creme); border:1px solid #e8c39a; color:#3d2716}
+.painel-cabeca{padding:22px 22px 14px; display:flex; justify-content:space-between; gap:14px; align-items:flex-start}
+.painel-cabeca h3{margin:0; font-size:24px; color:var(--azul)}
+.painel.correcting h3{color:var(--marrom)}
+.painel-cabeca p{margin:7px 0 0; font-size:14px; line-height:1.65; color:#465273; max-width:42em}
+.painel.correcting .painel-cabeca p{color:#6b4a2f}
+.selo{flex:none; background:#e8eeff; color:#24439c; border-radius:999px; padding:6px 11px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em}
+.painel.correcting .selo{background:#f3ddc8; color:var(--marrom)}
+.previa{width:100%; height:560px; border:0; display:block; background:#eef2ff}
+.video{width:100%; max-height:560px; display:block; background:var(--azul-escuro)}
+.sophia{display:flex; gap:16px; margin:0 18px; padding:18px; border-radius:16px; align-items:flex-start;
+  background:linear-gradient(160deg,var(--marrom-claro),var(--marrom)); color:#fff}
+.sophia img{width:64px; height:64px; object-fit:cover; border-radius:50%; background:#fff; border:2px solid #e8c39a; flex:none}
+.sophia strong{display:block; font-size:16px}
+.sophia span{display:block; font-size:12px; color:#f3ddc8; margin:3px 0 10px}
+.sophia p{margin:0; font-size:14px; line-height:1.6; background:var(--creme); color:#3d2716;
+  border-radius:14px; border-bottom-left-radius:4px; padding:12px 14px}
+.painel-acoes{display:flex; gap:10px; flex-wrap:wrap; padding:18px 22px 22px}
+.painel-acoes a{background:var(--azul); color:#fff; text-decoration:none; border-radius:999px; padding:11px 16px; font-size:13px; font-weight:800}
+.painel.correcting .painel-acoes a{background:var(--marrom)}
+footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:20px 22px;
+  border-top:1px solid rgba(255,255,255,.16); color:var(--azul-suave); font-size:12px}
+@media(max-width:760px){
+  .cards{grid-template-columns:1fr}
+  .previa{height:480px}
+  .topo{align-items:flex-start}
+  .logo{padding-top:7px}
 }
 
-html {
-    scroll-behavior: smooth;
+/* Cores originais de cada projeto no painel */
+.painel.estante{background:#fffaf4; border:1px solid #ffd9bf; color:#17301f}
+.painel.estante h3{color:#015b30}
+.painel.estante .painel-cabeca p{color:#3d5a46}
+.painel.estante .selo{background:#ffe3d1; color:#c24e00}
+.painel.estante .painel-acoes a{background:linear-gradient(to left,#13b416,#1ba080); color:#fff}
+.painel.history{background:#1a1a1a; border:1px solid #2d2d2d; color:#f2f2f2}
+.painel.history h3{color:#fff}
+.painel.history .painel-cabeca p{color:#dcdcdc}
+.painel.history .selo{background:#2d2d2d; color:#fff}
+.painel.history .painel-acoes a{background:#fff; color:#1a1a1a}
+
+/* Ajustes para telas pequenas */
+@media(max-width:560px){
+  .topo{padding:12px 14px; gap:8px}
+  .menu a{padding:6px 8px; font-size:12px}
+  section{scroll-margin-top:112px}
+  .hero{padding:44px 18px 40px}
+  .hero h1{font-size:clamp(44px,15vw,64px)}
+  .hero-texto{font-size:15px}
+  .secao{padding:42px 18px}
+  .painel-cabeca{flex-direction:column; padding:18px 18px 12px}
+  .sophia{margin:0 12px; padding:14px; gap:12px}
+  .sophia img{width:52px; height:52px}
+  .previa{height:420px}
+  .painel-acoes{padding:16px 18px 18px}
 }
-
-body {
-  color: #091F5B;
+@media(max-width:380px){
+  .logo{font-size:11px}
+  .menu a{padding:5px 7px; font-size:11px}
+  .sophia{flex-direction:column}
+  .botao{padding:11px 15px; font-size:13px}
 }
-
-/* Header: fonte, layout flex para espaçamento */
-header {
-  font-family: 'Poppins', sans-serif;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 120px;
-}
-
-/* Título no header com fonte especial */
-header h1 {
-  font-family: 'Abril Fatface', sans-serif;
-  font-weight: 500;
-  font-size: 22px;
-}
-
-/* Lista horizontal no menu */
-header ul {
-  display: flex;
-  gap: 3rem;
-  list-style: none;
-}
-
-/* Links do menu com estilo e efeito underline animado */
-header ul li a {
-  position: relative;
-  font-size: 18px;
-  font-weight: 500;
-  color: #091F5B;
-  text-decoration: none;
-}
-
-header ul li a::after {
-  content: "";
-  position: absolute;
-  width: 0%;
-  height: 2px;
-  bottom: -4px;
-  left: 50%;
-  background-color: #091F5B;
-  transition: width 0.4s ease, left 0.4s ease;
-  transform: translateX(-50%);
-}
-
-header ul li a:hover::after {
-  width: 100%;
-}
-
-/* Ajustes de scroll para âncoras específicas */
-
-#sobre {
-  scroll-margin-top: -2.5rem;
-}
-
-#projetos {
-  scroll-margin-top: 9rem;
-}
-/* Seção inicial com padding e overflow hidden para efeitos */
-.inicio {
-  position: relative;
-  padding: 4rem 0 10rem 16rem;
-  overflow: hidden;
-}
-
-/* Texto na seção inicial, posicionamento e fonte */
-.inicio > #texto-inicio {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  font-size: 17px;
-  width: 49%;
-  min-height: 55px;
-  position: relative;
-  top: 5.8rem;
-  left: 16rem;
-}
-
-/* Cursor animado (ex: para efeito de digitação) */
-.cursor {
-  display: inline-block;
-  animation: piscar 0.7s infinite;
-}
-
-@keyframes piscar {
-  0% { opacity: 1; }
-  50% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-/* Títulos grandes na seção inicial */
-.inicio > #texto-1, #texto-2  {
-  font-family: 'Abril Fatface', sans-serif;
-  font-weight: 500;
-  font-size: 6rem;
-}
-
-/* Margens específicas para os títulos */
-#texto-1 {
-  margin-left: 3rem;
-}
-
-#texto-2 {
-  margin-left: 12rem;
-  margin-top: -3rem;
-}
-
-/* Contêiner para estrelas animadas em background */
-.estrelas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-/* Estrela individual com animação de brilho */
-.estrela {
-  position: absolute;
-  color: #091F5B;
-  font-size: 15px;
-  opacity: 0;
-  animation: brilho 1.3s ease-out forwards;
-}
-
-@keyframes brilho {
-  0% {
-    transform: scale(0);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(0);
-    opacity: 0;
-  }
-}
-
-/* Seção "Sobre" com fundo azul escuro e texto branco */
-.fundo-sobre {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  background-color: #091F5B;
-  color: white;      
-  width: 100%;
-  height: 120vh;
-  box-sizing: border-box;
-  display: flex;
-  margin-top: 4rem;
-}
-
-/* Título dentro da seção sobre com fonte especial e posição absoluta */
-.fundo-sobre > h1 {
-  font-family: 'Abril Fatface', sans-serif;
-  font-weight: 500;
-  color: #091F5B;
-  position: absolute;
-  top: 33rem;
-  left: 3rem;
-  font-size: 4rem;
-}
-
-/* Container de habilidades com margens e largura */
-.habilidades {
-  margin: 9rem 3rem 0 3rem;
-  width: 50%;
-}
-
-/* Título das habilidades */
-.habilidades h2 {
-  font-size: 35px;
-  margin-bottom: 2rem;
-}
-
-/* Cada habilidade com margem inferior */
-.habilidade {
-  margin-bottom: 1.5rem;
-}
-
-/* Nome da habilidade com largura fixa */
-.habilidade span {
-  font-size: 18px;
-  display: inline-block;
-  width: 120px;
-}
-
-/* Barra branca de fundo das barras de progresso */
-.barra {
-  background-color: white;
-  height: 8px;
-  border-radius: 5px;
-  overflow: hidden;
-  display: inline-block;
-  width: 55%;
-  vertical-align: middle;
-  margin: 0 10px;
-}
-
-/* Barra azul que indica o progresso */
-.progresso {
-  background-color: #365dc7;
-  height: 100%;
-  border-radius: 5px;
-}
-
-/* Porcentagem ao lado da barra */
-.porcentagem {
-  font-size: 16px;
-}
-
-/* Texto sobre mim com margens e alinhamento */
-.sobre-mim {
-  margin: 12rem 8rem 0 0;
-  width: 40%;
-  text-align: justify;
-  font-size: 18px;
-}
-
-/* Ícones sociais com estilo, alinhamento e transição */
-.sobre-mim .icons .fa-brands, .fa-solid {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: white;
-  color: #091F5B;
-  border-radius: 30px;
-  padding: 1rem;
-  font-size: 20px;
-  transition: all 0.3s ease;
-}
-
-/* Efeito hover nos ícones sociais */
-.sobre-mim .icons .fa-brands:hover, .fa-solid:hover {
-  background-color: #091F5B;
-  color: white;
-  border: solid 1px white;
-  transform: scale(1.1);
-}
-
-/* Container dos ícones com espaçamento */
-.sobre-mim .icons {
-  display: flex;
-  gap: 2rem;
-  margin: 1rem 0 0 0;
-}
-
-/* Container da seção projetos com margem */
-.projetos {
-  margin: 0 0 10rem 15rem;
-}
-
-/* Container de projetos com posição absoluta para texto */
-.meus-projetos {
-  position: absolute;
-  left: 48rem;
-  top: 85rem;
-  text-align: justify;
-}
-
-/* Título dos meus projetos com fonte especial */
-.meus-projetos h1 {
-  font-family: 'Abril Fatface', sans-serif;
-  font-weight: 500;
-  font-size: 4rem;
-  width: 100%;
-}
-
-/* Parágrafo na seção projetos */
-.meus-projetos p {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  width: 87%;
-}
-
-/* Container dos cards de projetos com flex e gap */
-.projetos-sessao {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin: 0 0 0 -5rem;
-}
-
-/* Estilo do card principal do projeto */
-.projeto-card {
-  margin: -5rem 0 0 -8rem;
-  width: 17rem;
-  height: 30rem;
-  background: linear-gradient(to top, #091F5B, #04174b);
-  border-radius: 20px;
-  padding: 20px;
-  color: white;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.3s ease;
-}
-
-/* Efeito hover de zoom nos cards */
-.projeto-card:hover, .projeto-card-2:hover, .projeto-card-3:hover {
-  transform: scale(1.05);
-}
-
-/* Logo dentro do card do projeto */
-.logo-projeto {
-  width: 10rem;
-  height: 10rem;
-  margin-top: 8.5rem;
-}
-
-/* Card menor 2 */
-.projeto-card-2 {
-  margin: -30rem 0 0 10rem;
-  width: 22rem;
-  height: 14rem;
-  background: linear-gradient(to top, #091F5B, #04174b);
-  border-radius: 20px;
-  padding: 20px;
-  color: white;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.3s ease;
-}
-
-/* Logo do segundo card */
-.logo-projeto-2 {
-  width: 8rem;
-  height: 8rem;
-  margin-top: 2rem;
-}
-
-/* Card menor 3 */
-.projeto-card-3 {
-  margin: -14rem 0 0 10rem;
-  width: 22rem;
-  height: 14rem;
-  background: linear-gradient(to top, #091F5B, #04174b);
-  border-radius: 20px;
-  padding: 20px;
-  color: white;
-  cursor: pointer;
-  text-align: center;
-  transition: transform 0.3s ease;
-}
-
-/* Logo do terceiro card */
-.logo-projeto-3 {
-  width: 10rem;
-  height: 8rem;
-  margin-top: 2rem;
-}
-
-/* Modal detalhes do projeto (inicialmente escondido) */
-.detalhes-caixa, .video-caixa {
-  display: none;
-  position: fixed;
-  z-index: 999;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  background-color: rgba(0,0,0,0.85);
-}
-
-.video-caixa {
-  background: rgba(0, 0, 0, 0);
-}
-
-/* Conteúdo dentro do modal */
-.detalhes-conteudo, .video-conteudo {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  background-color: #212844;
-  margin: 5% auto;
-  padding: 30px;
-  border-radius: 20px;
-  width: 60%;
-  color: white;
-  text-align: center;
-}
-
-/* Botão de fechar modal */
-.fechar {
-  color: white;
-  font-size: 30px;
-  float: right;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.fechar:hover {
-  color: #365dc7;
-}
-
-/* Botão para ver mais detalhes */
-.botao-ver,
-.projetos-sessao button {
-  display: inline-block;
-  margin-top: 20px;
-  background-color: #fff;
-  color: #212844;
-  padding: 10px 25px;
-  border-radius: 30px;
-  text-decoration: none;
-  font-weight: bold;
-  transition: all 0.3s ease;
-}
-
-.botao-ver:hover {
-  background-color: #365dc7;
-  color: white;
-}
-
-.projetos-sessao button {
-  border: none;
-  font-family: 'Poppins', sans-serif;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.video-conteudo video {
-  width: 100%;
-  border-radius: 12px;
-}
-
-/* Footer fixo com gradiente e texto centralizado */
-footer {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 500;
-  background: linear-gradient(to left, #091F5B, #04174b);
-  color: white;
-  height: 3rem; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
-  font-size: 12px;
-}
-
-/* scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background-color: white;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to top, #04174b, #365dc7);
-  border-radius: 10px;
-}
-
-
-
-/*fazer max width para maior que 1024px - 1366px*/
-
-/* Responsividade para tablets e celulares *//* Responsividade para tablets e celulares */
-@media (max-width: 1024px) {
-  header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  header h1 {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 5px;
-    margin-top: 1rem;
-  }
-
-  header ul {
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    padding: 0;
-    margin: 1rem 0;
-  }
-
-  header ul li a {
-    font-size: 16px;
-  }
-
-  #projetos {
-    scroll-margin-top: 3rem;
-  }
-
-  .inicio {
-    padding: 2rem;
-    text-align: center;
-  }
-
-  .inicio #texto-inicio {
-    position: relative;
-    width: 95%;
-    left: -0.1rem;
-    top: 8rem;
-    margin: 0 auto;
-  }
-
-  .inicio #texto-1 {
-    position: relative;
-    z-index: 2;
-    font-size: 3rem;
-    margin: -5rem 0 0 0;
-  }
-
-  .inicio #texto-2 {
-    margin: 0.2rem 0 10rem 0;
-    position: relative;
-    z-index: 2;
-  }
-
-  .fundo-sobre {
-    flex-direction: column;
-    height: auto;
-    padding: 2rem 1rem;
-    margin-top: 2rem;
-  }
-
-  .fundo-sobre > h1 {
-    position: static;
-    font-size: 3rem;
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-
-  .habilidades,
-  .sobre-mim {
-    width: 100%;
-    margin: 0;
-  }
-
-  .habilidades {
-    margin-bottom: 3rem;
-  }
-
-  .porcentagem {
-    position: relative;
-    left: 19rem;
-  }
-
-  .projetos {
-    margin: 2rem 0;
-  }
-
-  .meus-projetos {
-    position: static;
-    width: 100%;
-    text-align: center;
-    margin: 2rem 0 2rem 1.5rem;
-  }
-
-  .meus-projetos h1 {
-    font-size: 3rem;
-    margin: 0 0 0 -1.5rem;
-  }
-
-  .projetos {
-    gap: 5rem;
-  }
-
-  .projetos-sessao {
-    flex-direction: column;
-    align-items: center;
-    gap: 8rem;
-    margin: 0;
-  }
-
-  .projeto-card,
-  .projeto-card-2,
-  .projeto-card-3 {
-    margin: 10px;
-    width: 90%;
-    height: auto;
-    padding: 1rem;
-  }
-
-  .logo-projeto,
-  .logo-projeto-2,
-  .logo-projeto-3 {
-    margin: 1rem auto;
-    width: 8rem;
-    height: 8rem;
-  }
-
-  .detalhes-conteudo, .video-conteudo  {
-  width: 85%;
-}
-
-  footer {
-    text-align: center;
-    height: auto;
-    padding: 1rem;
-  }
-}
-
-/* Responsividade para celulares pequenos */
-@media (max-width: 480px) {
-  .inicio > #texto-1,
-  .inicio > #texto-2 {
-    font-size: 2.5rem;
-  }
-
-  .meus-projetos h1 {
-    font-size: 2.5rem;
-  }
-
-  .habilidades h2 {
-    font-size: 28px;
-  }
-
-  .sobre-mim {
-    font-size: 16px;
-  }
-}
-
-
