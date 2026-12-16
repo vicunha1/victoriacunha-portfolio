@@ -55,6 +55,14 @@ function abrirProjeto(id) {
   const projeto = projetos[id];
   if (!projeto) return;
 
+  const jaAberto = document.querySelector(`[data-projeto="${id}"]`)?.classList.contains('ativo');
+  if (jaAberto) {
+    cards.forEach((card) => card.classList.remove('ativo'));
+    painel.className = 'painel';
+    painel.innerHTML = '';
+    return;
+  }
+
   cards.forEach((card) => card.classList.toggle('ativo', card.dataset.projeto === id));
   painel.className = 'painel ' + (projeto.tema || '');
 
@@ -74,7 +82,7 @@ function abrirProjeto(id) {
         Seu navegador não suporta vídeo.
       </video>`;
   } else if (projeto.previa) {
-    midia = `<iframe class="previa" src="${projeto.previa}" title="Prévia do projeto ${projeto.nome}" loading="lazy"></iframe>`;
+    midia = `<div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Prévia do projeto ${projeto.nome}" loading="lazy"></iframe></div>`;
   }
 
   const links = projeto.links

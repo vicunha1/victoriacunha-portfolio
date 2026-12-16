@@ -120,3 +120,37 @@ footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pa
 .card.history:hover,.card.history.ativo{background:#1a1a1a; border-color:#dcdcdc; color:#fff}
 .card.history:hover span,.card.history.ativo span{color:#dcdcdc}
 .card.history:hover small,.card.history.ativo small{color:#f2f2f2}
+
+/* Igual à prévia aprovada: textos curtos e cards azuis por padrão */
+.sobre-texto,.projetos-texto,.contato-texto{margin-top:8px !important}
+.nota-ia{width:100%; font-size:11px; opacity:.85}
+.card.correcting,.card.estante,.card.history{background:rgba(255,255,255,.08); border-color:#3d5cb8; color:#fff}
+.card.correcting strong,.card.estante strong,.card.history strong{color:#fff}
+.card.correcting span,.card.estante span,.card.history span{color:var(--azul-suave)}
+.card.correcting:hover,.card.correcting.ativo{background:var(--creme); border-color:#e8c39a; color:#3d2716}
+.card.correcting:hover strong,.card.correcting.ativo strong{color:var(--marrom)}
+.card.correcting:hover span,.card.correcting.ativo span{color:var(--marrom-claro)}
+.card.estante:hover,.card.estante.ativo{background:#fffaf4; border-color:#ff6300; color:#17301f}
+.card.estante:hover strong,.card.estante.ativo strong{color:#015b30}
+.card.estante:hover span,.card.estante.ativo span{color:#c24e00}
+.card.history:hover,.card.history.ativo{background:#1a1a1a; border-color:#dcdcdc; color:#fff}
+.card.history:hover span,.card.history.ativo span{color:#dcdcdc}
+/* Prévia dos sites responsiva dentro do card */
+.previa-wrap{width:100%; height:560px; overflow:hidden; background:#eef2ff}
+.previa-wrap .previa{width:100%; height:100%}
+@media(max-width:760px){
+  .previa-wrap{height:480px}
+  .previa-wrap .previa{width:200%; height:200%; transform:scale(.5); transform-origin:top left}
+}
+@media(max-width:560px){
+  .previa-wrap{height:420px}
+}
+
+/* No toque, sem hover grudado: cor original só no card selecionado */
+@media(hover:none){
+  .card.correcting:hover:not(.ativo),.card.estante:hover:not(.ativo),.card.history:hover:not(.ativo){
+    background:rgba(255,255,255,.08); border-color:#3d5cb8; color:#fff;
+  }
+  .card.correcting:hover:not(.ativo) strong,.card.estante:hover:not(.ativo) strong,.card.history:hover:not(.ativo) strong{color:#fff}
+  .card.correcting:hover:not(.ativo) span,.card.estante:hover:not(.ativo) span,.card.history:hover:not(.ativo) span{color:var(--azul-suave)}
+}
