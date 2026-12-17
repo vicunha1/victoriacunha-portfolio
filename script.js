@@ -60,14 +60,6 @@ function abrirProjeto(id) {
   if (projeto.sophia) {
     midia = `
       <div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Prévia responsiva do ${projeto.nome}" loading="lazy"></iframe></div>
-      <div class="sophia" style="margin-top:18px">
-        <img src="img/persona.png" alt="Sophia Duarte">
-        <div>
-          <strong>Sophia Duarte</strong>
-          <span>Assistente do Correcting</span>
-          <p>Oi! Eu sou a Sophia Duarte, a assistente do Correcting. Estou aqui para te ajudar com redações, ideias e dicas para melhorar seu texto. Sobre o que você quer conversar?</p>
-        </div>
-      </div>
       <video class="video" controls preload="none" poster="img/logo-correcting.png" style="margin-top:18px">
         <source src="${projeto.video}" type="video/mp4">
         Seu navegador não suporta vídeo.
