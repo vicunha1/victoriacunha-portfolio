@@ -199,3 +199,13 @@ footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pa
 @media(hover:none){
   .card:hover:not(.ativo){background:linear-gradient(160deg,#16409b,#0d2f7d) !important; border-color:#5b7fe0 !important}
 }
+
+/* PC: aproveitar melhor a largura, sem laterais vazias demais */
+@media(min-width:1024px){
+  .hero,.secao{max-width:1240px;padding-left:40px;padding-right:40px}
+  .hero{padding-top:84px;padding-bottom:72px}
+  .cards{gap:20px}
+  .card{padding:28px;min-height:230px}
+  .card img{width:88px;height:88px}
+  .secao p{max-width:52em}
+}
