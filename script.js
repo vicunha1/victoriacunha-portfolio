@@ -6,7 +6,9 @@ if (!location.hash) window.scrollTo(0,0);
 const linksMenu = document.querySelectorAll('.menu a');
 const secoes = document.querySelectorAll('section[id]');
 
+let ignorarObservadorAte = 0;
 const observador = new IntersectionObserver((entradas) => {
+  if (Date.now() < ignorarObservadorAte) return;
   entradas.forEach((entrada) => {
     if (!entrada.isIntersecting) return;
     linksMenu.forEach((link) => {
@@ -17,6 +19,7 @@ const observador = new IntersectionObserver((entradas) => {
 
 secoes.forEach((secao) => observador.observe(secao));
 linksMenu.forEach((link) => link.addEventListener('click', () => {
+  ignorarObservadorAte = Date.now() + 1200;
   linksMenu.forEach((item) => item.classList.toggle('ativo', item === link));
   link.blur();
 }));
