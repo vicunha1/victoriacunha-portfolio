@@ -154,3 +154,42 @@ footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pa
   .card.correcting:hover:not(.ativo) strong,.card.estante:hover:not(.ativo) strong,.card.history:hover:not(.ativo) strong{color:#fff}
   .card.correcting:hover:not(.ativo) span,.card.estante:hover:not(.ativo) span,.card.history:hover:not(.ativo) span{color:var(--azul-suave)}
 }
+
+/* Logos coloridas ao selecionar/passar o cursor */
+.card.correcting:hover img,.card.correcting.ativo img{content:url('img/logo-correcting-marrom.png')}
+.card.estante:hover img,.card.estante.ativo img{content:url('img/logo-estante-verde.png')}
+/* Painel rola para a descrição/demonstração ao clicar */
+.painel{scroll-margin-top:84px}
+.previa-wrap{position:relative}
+.previa-wrap .previa{position:absolute; top:0; left:0}
+@media(hover:none){
+  .card.correcting:hover:not(.ativo) img{content:url('img/logo-correcting.png')}
+  .card.estante:hover:not(.ativo) img{content:url('img/logo-estante-viva.png')}
+}
+
+/* Estante Viva selecionado: verde claro, sem branco e sem letras vermelhas */
+.card.estante:hover,.card.estante.ativo{background:#dff3e4; border-color:#1ba080; color:#17301f}
+.card.estante:hover strong,.card.estante.ativo strong{color:#015b30}
+.card.estante:hover span,.card.estante.ativo span{color:#015b30}
+.painel.estante{background:#eef8f0}
+
+/* Sem cor grudada depois de fechar e sem fundinho só no Time History's */
+.card:focus{outline:none}
+.card.history img{background:transparent; padding:0; border-radius:0}
+@media(hover:none){
+  .card:hover:not(.ativo){background:rgba(255,255,255,.08) !important; border-color:#3d5cb8 !important; color:#fff !important}
+  .card:hover:not(.ativo) strong{color:#fff !important}
+  .card:hover:not(.ativo) span{color:var(--azul-suave) !important}
+}
+
+/* Time History's: preto mais escuro ao passar o cursor/selecionar */
+.card{transition:background .25s ease,border-color .25s ease,color .25s ease,transform .15s ease}
+.card:active{transform:scale(.985)}
+.card.history:hover,.card.history.ativo{background:#050505; border-color:#fff; color:#fff}
+.card.history:hover span,.card.history.ativo span{color:#e8e8e8}
+.painel{animation:painel-destaque .7s ease}
+@keyframes painel-destaque{
+  0%{box-shadow:0 0 0 0 rgba(255,255,255,.0)}
+  35%{box-shadow:0 0 0 4px rgba(255,255,255,.55)}
+  100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}
+}

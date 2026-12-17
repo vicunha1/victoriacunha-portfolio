@@ -21,8 +21,9 @@ const projetos = {
     tema: 'correcting',
     descricao: 'Projeto de correção de redações criado em 2024. Participei da criação do design do site do zero e programei a estrutura com HTML, CSS e JavaScript, além de integrar um chatbot com a API do Google Gemini. A demonstração mantém as cores originais do projeto; login e cadastro são apenas demonstrativos.',
     sophia: true,
+    previa: 'correcting-demo/',
     video: 'https://victoriacunhaportfolio.netlify.app/img/v%C3%ADdeo-correcting.mp4',
-    links: [['Ver código no GitHub', 'https://github.com/vicunha1/Correcting']]
+    links: [['Abrir demonstração em tela cheia', 'correcting-demo/'], ['Ver código no GitHub', 'https://github.com/vicunha1/Correcting']]
   },
   estante: {
     nome: 'Estante Viva',
@@ -69,7 +70,8 @@ function abrirProjeto(id) {
   let midia = '';
   if (projeto.sophia) {
     midia = `
-      <div class="sophia">
+      <div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Demonstração responsiva do ${projeto.nome}" loading="lazy"></iframe></div>
+      <div class="sophia" style="margin-top:18px">
         <img src="img/persona.png" alt="Sophia Duarte">
         <div>
           <strong>Sophia Duarte</strong>
@@ -99,10 +101,32 @@ function abrirProjeto(id) {
     </div>
     ${midia}
     <div class="painel-acoes">${links}</div>`;
+
+  ajustarPrevia();
+  setTimeout(() => {
+    const topo = painel.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: Math.max(0, topo), behavior: 'smooth' });
+  }, 80);
 }
 
+function ajustarPrevia() {
+  const wrap = painel.querySelector('.previa-wrap');
+  const iframe = painel.querySelector('.previa');
+  if (!wrap || !iframe) return;
+  const larguraBase = 1280;
+  const alturaBase = 820;
+  const escala = Math.min(1, wrap.clientWidth / larguraBase);
+  iframe.style.width = larguraBase + 'px';
+  iframe.style.height = alturaBase + 'px';
+  iframe.style.transform = `scale(${escala})`;
+  iframe.style.transformOrigin = 'top left';
+  wrap.style.height = (alturaBase * escala) + 'px';
+}
+
+window.addEventListener('resize', ajustarPrevia);
+
 cards.forEach((card) => {
-  card.addEventListener('click', () => abrirProjeto(card.dataset.projeto));
+  card.addEventListener('click', () => { abrirProjeto(card.dataset.projeto); card.blur(); });
 });
 
 // Os projetos começam fechados; o painel só abre ao clicar num card
