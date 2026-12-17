@@ -1,3 +1,7 @@
+// Abrir sempre no início, sem cair direto numa seção
+if ('scrollRestoration' in history) history.scrollRestoration='manual';
+if (!location.hash) window.scrollTo(0,0);
+
 // Menu de navegação: destaca a seção atual durante a rolagem suave
 const linksMenu = document.querySelectorAll('.menu a');
 const secoes = document.querySelectorAll('section[id]');
