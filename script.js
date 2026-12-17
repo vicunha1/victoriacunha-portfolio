@@ -72,7 +72,7 @@ function abrirProjeto(id) {
     midia = `
       <div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Prévia responsiva do ${projeto.nome}" loading="lazy"></iframe></div>
       <button class="video-card" type="button" data-video="${projeto.video}">
-        <img src="img/logo-correcting.png" alt="">
+        <img src="img/logo-correcting-marrom.png" alt="">
         <span><strong>Vídeo do projeto original</strong><small>Toque para assistir</small></span>
         <span class="video-play" aria-hidden="true">▶</span>
       </button>`;
