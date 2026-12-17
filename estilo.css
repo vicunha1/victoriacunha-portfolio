@@ -213,3 +213,7 @@ footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pa
 /* Dois projetos no portfólio */
 .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){.cards{grid-template-columns:1fr}}
+
+/* Menu sem hover grudado no celular */
+.menu a{transition:background .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent}
+@media(hover:none){.menu a:hover{background:transparent;color:var(--azul-suave)}.menu a.ativo{background:#fff;color:var(--azul)}}

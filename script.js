@@ -16,6 +16,10 @@ const observador = new IntersectionObserver((entradas) => {
 }, { rootMargin: '-40% 0px -55% 0px' });
 
 secoes.forEach((secao) => observador.observe(secao));
+linksMenu.forEach((link) => link.addEventListener('click', () => {
+  linksMenu.forEach((item) => item.classList.toggle('ativo', item === link));
+  link.blur();
+}));
 
 // Projetos clicáveis com prévia dentro do portfólio
 const projetos = {
