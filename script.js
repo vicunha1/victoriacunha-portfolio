@@ -71,10 +71,11 @@ function abrirProjeto(id) {
   if (projeto.sophia) {
     midia = `
       <div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Prévia responsiva do ${projeto.nome}" loading="lazy"></iframe></div>
-      <video class="video" controls preload="none" poster="img/logo-correcting.png" style="margin-top:18px">
-        <source src="${projeto.video}" type="video/mp4">
-        Seu navegador não suporta vídeo.
-      </video>`;
+      <button class="video-card" type="button" data-video="${projeto.video}">
+        <img src="img/logo-correcting.png" alt="">
+        <span><strong>Vídeo do projeto original</strong><small>Toque para assistir</small></span>
+        <span class="video-play" aria-hidden="true">▶</span>
+      </button>`;
   } else if (projeto.previa) {
     midia = `<div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Prévia do projeto ${projeto.nome}" loading="lazy"></iframe></div>`;
   }
@@ -122,3 +123,16 @@ cards.forEach((card) => {
 });
 
 // Os projetos começam fechados; o painel só abre ao clicar num card
+
+// Caixinha de vídeo do Correcting, igual ao Time History's
+const videoModal=document.createElement('div');
+videoModal.id='video-modal'; videoModal.hidden=true;
+videoModal.innerHTML='<div class="video-caixa"><button id="video-fechar" type="button" aria-label="Fechar vídeo">×</button><video id="video-player" controls playsinline></video></div>';
+document.body.appendChild(videoModal);
+const videoPlayer=videoModal.querySelector('#video-player');
+document.addEventListener('click',(event)=>{
+  const card=event.target.closest('[data-video]');
+  if(card){videoPlayer.src=card.dataset.video;videoModal.hidden=false;videoPlayer.play().catch(()=>{});}
+  if(event.target===videoModal||event.target.id==='video-fechar'){videoModal.hidden=true;videoPlayer.pause();videoPlayer.removeAttribute('src');videoPlayer.load();}
+});
+document.addEventListener('keydown',(event)=>{if(event.key==='Escape'&&!videoModal.hidden){videoModal.hidden=true;videoPlayer.pause();}});
