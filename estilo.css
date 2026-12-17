@@ -209,3 +209,7 @@ footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pa
   .card img{width:88px;height:88px}
   .secao p{max-width:52em}
 }
+
+/* Dois projetos no portfólio */
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}

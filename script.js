@@ -17,24 +17,13 @@ secoes.forEach((secao) => observador.observe(secao));
 const projetos = {
   correcting: {
     nome: 'Correcting',
-    selo: 'Demonstração',
+    selo: 'Site ao vivo',
     tema: 'correcting',
-    descricao: 'Projeto de correção de redações criado em 2024. Participei da criação do design do site do zero e programei a estrutura com HTML, CSS e JavaScript, além de integrar um chatbot com a API do Google Gemini. A demonstração mantém as cores originais do projeto; login e cadastro são apenas demonstrativos.',
+    descricao: 'Projeto de correção de redações criado em 2024. Participei da criação do design do site do zero e programei a estrutura com HTML, CSS e JavaScript, além de integrar um chatbot com a API do Google Gemini. Esta versão mantém as cores originais do projeto.',
     sophia: true,
     previa: 'correcting-demo/',
     video: 'https://victoriacunhaportfolio.netlify.app/img/v%C3%ADdeo-correcting.mp4',
-    links: [['Abrir demonstração em tela cheia', 'correcting-demo/'], ['Ver código no GitHub', 'https://github.com/vicunha1/Correcting']]
-  },
-  estante: {
-    nome: 'Estante Viva',
-    selo: 'Site ao vivo',
-    tema: 'estante',
-    descricao: 'Projeto social do curso de informática, de 2025. Fiquei responsável pela parte inicial do site, com o cabeçalho e um carrossel de imagens em HTML, CSS e JavaScript.',
-    previa: 'https://interfacealuno.netlify.app/',
-    links: [
-      ['Abrir em tela cheia', 'https://interfacealuno.netlify.app/'],
-      ['Ver código no GitHub', 'https://github.com/vicunha1/projeto-social']
-    ]
+    links: [['Abrir em tela cheia', 'correcting-demo/'], ['Ver código no GitHub', 'https://github.com/vicunha1/Correcting']]
   },
   history: {
     nome: "Time History's",
@@ -70,7 +59,7 @@ function abrirProjeto(id) {
   let midia = '';
   if (projeto.sophia) {
     midia = `
-      <div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Demonstração responsiva do ${projeto.nome}" loading="lazy"></iframe></div>
+      <div class="previa-wrap"><iframe class="previa" src="${projeto.previa}" title="Prévia responsiva do ${projeto.nome}" loading="lazy"></iframe></div>
       <div class="sophia" style="margin-top:18px">
         <img src="img/persona.png" alt="Sophia Duarte">
         <div>
