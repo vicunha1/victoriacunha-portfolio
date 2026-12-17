@@ -49,7 +49,7 @@ footer{background:#82502c;color:#fff;padding:34px 20px;text-align:center}footer 
 .mini-chat-envio{display:flex;gap:8px;padding:10px;background:#fff}
 .mini-chat-envio input{flex:1;min-width:0;border:1px solid #d9b995;border-radius:999px;padding:11px 14px;font:inherit}
 .mini-chat-envio button{background:#82502c;color:#fff;border:0;border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer}
-</style>
+section{scroll-margin-top:20px}</style>
 </head>
 <body>
 
@@ -122,6 +122,17 @@ function responder(){
 }
 document.getElementById('chat-enviar').onclick=responder;
 campo.addEventListener('keydown',e=>{if(e.key==='Enter')responder()});
+</script>
+<script>
+document.querySelectorAll('nav a[href^="#"]').forEach(link=>{
+  link.addEventListener('click',event=>{
+    const alvo=document.querySelector(link.getAttribute('href'));
+    if(!alvo)return;
+    event.preventDefault();
+    alvo.scrollIntoView({behavior:'smooth',block:'start'});
+    history.replaceState(null,'',link.getAttribute('href'));
+  });
+});
 </script>
 </body>
 </html>
