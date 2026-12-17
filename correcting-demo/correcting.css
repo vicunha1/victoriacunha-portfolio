@@ -1,0 +1,1183 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  font-family: 'Syne', sans serif;
+  font-weight: 700;
+  color: #975e34;
+}
+
+
+/* Cabeçalho */
+#logo-site {
+  width: 10%;
+  margin-left: 150px;
+  user-select: none; /*Para bloquear ao tentar selecionar*/
+}
+
+.bx-user {
+  position: relative;
+  left: 120px;
+  top: -75px;
+  background-color: white;
+  color: #975e34;
+  width: 35px;
+  height: 35px;
+  font-size: 20px;
+  border-radius: 25px;
+  border: 2px solid #975e34;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.5s ease, transform 0.3s ease;
+}
+
+
+/* Estilo para o menu do usuário */
+#user-menu {
+  display: none; 
+  position: absolute; 
+  top: 90px;
+  left: 120px;
+  background-color: white; 
+  border-radius: 8px; 
+  padding: 25px; 
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.535);
+  z-index: 1000; 
+  width: 245px; 
+}
+
+
+#user-menu.visible {
+  display: block; /* Exibido ao adicionar a classe */
+}
+
+
+/* Estilo para o texto do e-mail */
+#user-email {
+  color: #82502c;
+  font-size: 18px;
+}
+
+/* Estilo para o botão "Sair" */
+#sair-btn {
+  background-color: #82502c; 
+  color: white; 
+  border: none; 
+  border-radius: 4px; 
+  padding: 8px 12px; 
+  cursor: pointer; 
+  font-size: 15px;
+  position: absolute;
+  left: 220px;
+  top: 20px;
+  transition: background-color 0.5s ease, transform 0.3s ease;
+}
+
+#sair-btn:hover {
+  background-color: #975e34;
+  transform: scale(1.1);
+}
+
+/* Mostra o menu ao clicar no ícone */
+#user-menu.visible {
+  display: block; /* Exibe o menu */
+}
+
+
+#fundo-site {
+  width: 100%;
+  position: absolute;
+  top: -8rem;
+  z-index: -1; 
+  user-select: none; /*Para bloquear ao tentar selecionar*/
+}
+
+.cabeçalho {
+  font-size: 18px;
+  display: flex;
+  gap: 3rem;
+  position: absolute;
+  left: 40rem;
+  top: 2.7rem;
+  transition: background-color 0.5s ease, transform 0.3s ease;
+}
+
+.cabeçalho > a {
+  text-decoration: none;
+  color: #975e34;
+}
+
+.cabeçalho > a:hover {
+  color: #c37b48;
+  transform: scale(1.1);
+}
+
+
+/* Inicio */
+.inicio {
+  width: 35%;
+  font-size: 20px;
+  position: relative;
+  left: 10rem;
+  top: 5rem;
+  /* Efeito para o texto do início*/
+  transform: translateY(50px);
+  animation: texto-inicio 1s ease-out forwards;
+}
+
+
+@keyframes texto-inicio {
+  0% {
+    opacity: 0;
+    transform: translateY(50px);
+  } 
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+#inicio-btn {
+  width: 12%;
+  height: 50px;
+  color: white;
+  background-color: #975e34;
+  border: none;
+  border-radius: 80px; 
+  font-size: 15px;
+  cursor: pointer;
+  position: relative;
+  left: 77rem;
+  top: 30rem;
+  box-shadow: 4px 4px 2px black;
+  /* Efeito para o botão do início */
+  transition: background-color 0.5s ease, opacity 1s ease, transform 1s ease;
+}
+
+#inicio-btn:hover {
+  transform: scale(1.1);
+  background-color: #c37b48;
+}
+
+
+
+/* Correção */
+/* Caixa de Correção */
+.container {
+  font-weight: 700;
+  max-width: 500px;
+  margin: auto;
+  margin-top: 450px;
+  padding: 20px;
+  background-color: #82502c;
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  z-index: 10;
+}
+
+.container > h2 {
+  color: white;
+  margin-top: 20px;
+}
+
+
+/* Notificações personalizadas */
+.notification {
+  display: flex;
+  text-align: center;
+  margin-top: 15%; /*ajeitar*/
+  position: fixed;
+  left: 728px; 
+  padding: 15px;
+  width: 23%;
+  background-color: white;
+  color: #82502c;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  font-size: 20px;
+  display: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.8s ease, top 0.8s ease;
+}
+
+.notification.show {
+  display: block;
+  opacity: 1;
+  top: 153px;
+}
+
+.bx-info-circle {
+  margin-right: 5px;
+  position: relative;
+  top: 2px;
+}
+
+
+/* Estilos para o botão personalizado */
+.custom-file-label {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: white;
+  color: #82502c;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background-color 0.3s ease;
+}
+
+.custom-file-label:hover {
+  background-color: #94613d;
+  color: white;
+}
+
+#fileInput {
+  display: none;
+}
+
+textarea {
+  width: 95%;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 5px;
+  outline: none;
+}
+
+textarea::placeholder {
+  color: #82502c;
+}
+
+#saveButton,
+#resetButton {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background-color: white;
+  color: #82502c;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+
+#saveButton:hover {
+  background-color: #94613d;
+  color: white;
+}
+
+#resetButton:hover {
+  background-color: #94613d;
+  color: white;
+}
+
+
+#fundo-site-2 {
+  width: 100%;
+  height: 63rem;
+  position: absolute;
+  top: 59.4rem;
+  z-index: -10;
+  user-select: none; /*Para bloquear ao tentar selecionar*/
+}
+
+.texto-correção {
+  margin-left: 10rem;
+  font-size: 20px;
+  position: relative;
+  top: 68rem;
+}
+
+#texto-2 {
+  margin-left: 90px;
+}
+
+#texto-3 {
+  margin-left: 167px;
+}
+
+.texto-correção-2 {
+  width: 13%;
+  font-size: 14px;
+  margin-left: 88rem;
+  position: relative;
+  top: 60rem;
+}
+
+
+/* Sobre */
+.sobre {
+  position: relative;
+  top: -49rem;
+  z-index: -1;
+}
+
+#fundo-site-3 {
+  background-color: #975e34;
+  color: white;
+  margin-top: 60rem;
+  width: 100%;
+  height: 61rem;
+  z-index: -1;
+  user-select: none; /*Para bloquear ao tentar selecionar*/
+}
+
+#texto-sobre {
+  color: white;
+  font-size: 20px;
+  text-align: center;
+  position: relative;
+  left: -1rem;
+  top: -48rem;
+}
+
+#hr-sobre {
+  background-color: white;
+  border-radius: 50px;
+  height: 2px;
+  width: 15%;
+  position: relative;
+  left: 50rem;
+  top: -48rem;
+}
+
+#texto-sobre-2 {
+  color: white;
+  width: 45%;
+  font-size: 30px;
+  text-align: center;
+  margin-left: 32rem;
+  margin-top: -43rem;
+}
+
+
+/* Assistencia */
+#fundo-site-4 {
+  width: 100%;
+  height: 62rem;
+  margin-top: -31rem;
+  z-index: -1;
+  user-select: none; /*Para bloquear ao tentar selecionar*/
+}
+
+#persona {
+  position: absolute;
+  z-index: 1;
+  top: 185rem;
+  left: 45rem;
+  width: 25%;
+  user-select: none; /*Para bloquear ao tentar selecionar*/
+}
+
+#texto-persona {
+  /*position: absolute; colocar talvez*/
+  margin-left: 33rem;
+  margin-top: -27rem;
+  width: 45%;
+  text-align: center;
+  font-weight: 600;
+  font-size: 25px;
+}
+
+#chat-btn {
+  margin-left: 53rem;
+  margin-top: 2rem;
+  background-color: #975e34;
+  color: white;
+  width: 210px;
+  height: 45px;
+  text-align: center;
+  border: none;
+  border-radius: 20px;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 4px 4px 2px black;
+  /* Efeito para o botão do chat */
+  transition: background-color 0.5s ease, opacity 1s ease, transform 1s ease;
+}
+
+#chat-btn:hover {
+  transform: scale(1.1);
+  background-color: #c37b48;
+}
+
+
+/* Rodapé */
+.rodapé {
+  display: flex;
+  width: 120rem;
+  height: 29rem;
+  background-image: url('img/fundorodape.png');
+  background-size: 100%; 
+  background-repeat: no-repeat; 
+  color: #975e34;
+  position: absolute;
+  top: 243rem;
+}
+
+
+/* Rodapé-texto */
+.texto-1 {
+  margin-top: 130px;
+  margin-left: 150px;
+}
+
+
+.texto-1 > p {
+  width: 25rem;
+  font-size: 19px;
+}
+
+
+/* Botões-rodapé */
+.cabeçalho-btn {
+  margin-top: 70px;
+  margin-left: 115px;
+}
+
+.botao-1 {
+  position: absolute;
+  color: white;
+  right: 71.3rem;
+  top: 155px;
+}
+
+.botao-2 {
+  position: absolute;
+  color: white;
+  right: 71.3rem;
+  top: 233px;
+}
+
+.botao-3 {
+  position: absolute;
+  color: white;
+  right: 56.3rem;
+  top: 155px;
+}
+
+.botao-4 {
+  position: absolute;
+  color: white;
+  right: 56.3rem;
+  top: 233px;
+}
+
+.bx:hover {
+  color: #82502c;
+}
+
+
+#botoes-rodape {
+  background-color: #975e34;
+  color: white;
+  border: none;
+  width: 12rem;
+  height: 3rem;
+  border-radius: 30px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.5s ease;
+}
+
+#botoes-rodape:hover {
+  background-color: white;
+  color: #82502c;
+  border: 2px solid #82502c;
+}
+
+.btn-1 {
+  margin-top: 70px;
+  margin-left: 80px;
+  display: flex;
+  gap: 3rem;
+}
+
+.btn-2 {
+  margin-top: 30px;
+  margin-left: 80px;
+  display: flex;
+  gap: 3rem;
+}
+
+
+/* Contato */
+#contato {
+  margin-top: 140px;
+  margin-left: 180px;
+}
+
+
+.rodapé-icons {
+  margin-top: 20px;
+  display: flex;
+  gap: 1.5rem;
+}
+
+#icons_link {
+  text-decoration: none;
+}
+
+.bxl-instagram, .bxl-twitter, .bxl-tiktok {
+  background-color: white;
+  color: #975e34;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+  border-radius: 25px;
+  border: 2px solid #975e34;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.5s ease, transform 0.3s ease;
+}
+
+.bxl-instagram:hover, .bxl-twitter:hover, .bxl-tiktok:hover, .bx-user:hover {
+  background-color: #82502c;
+  color: white;
+  border: 2px solid #82502c;
+  transform: scale(1.2);
+}
+
+
+/*scroll*/
+::-webkit-scrollbar {
+  width: 0;
+}
+
+/* Animação ao fazer rolagem do site */
+.scroll-animation {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.scroll-animation.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+
+/* Media Queries para responsividade */
+@media screen and (max-width: 1366px) {
+  #logo-site {
+    width: 10%;
+    margin-left: 100px;
+  }
+  .cabeçalho {
+    left: 23.5rem;
+    top: 1.8rem;
+  }
+  .inicio {
+    width: 50%;
+    left: 7.5rem;
+    top: 5rem;
+  }
+  #inicio-btn {
+    width: 15%;
+    left: 53rem;
+    top: 16rem;
+  }
+  #fundo-site-2 {
+    width: 100%;
+    height: 41rem;
+    top: 40rem;
+  }
+  .texto-correção {
+    font-size: 15px;
+    margin-left: 4rem;
+    top: 39rem;
+  }
+  #texto-2 {
+    margin-left: 45px;
+  }
+  
+  #texto-3 {
+    margin-left: 85px;
+  }
+  .texto-correção-2 {
+    width: 13%;
+    font-size: 14px;
+    margin-left: 88rem;
+    position: relative;
+    top: 60rem;
+  }  
+  .container {
+    margin-top: 10rem;
+    padding: 10px;
+  }
+  .container > h2 {
+    margin-top: 10px;
+  }
+  .custom-file-label {
+    padding: 5px 5px;
+    font-size: 13px;
+  }
+  textarea {
+    width: 90%;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  #saveButton,
+  #resetButton {
+    margin-top: 5px;
+    padding: 5px 5px;
+    font-size: 13px;
+  }
+  .texto-correção-2 {
+    width: 20%;
+    font-size: 13px;
+    margin-left: 62rem;
+    top: 32rem;
+  }
+  .sobre {
+    top: -55rem;
+  }
+  #fundo-site-3 {
+    margin-top: 60rem;
+    height: 40rem;
+  }
+  #texto-sobre {
+    font-size: 20px;
+    left: -0.8rem;
+    top: -30rem;
+  }
+  #hr-sobre {
+    height: 2px;
+    width: 20%;
+    left: 33.5rem;
+    top: -30rem;
+  }
+  #texto-sobre-2 {
+    width: 45%;
+    font-size: 20px;
+    margin-left: 23rem;
+    margin-top: -27rem;
+  }
+  #fundo-site-4 {
+    position: absolute;
+    width: 100%;
+    height: 40rem;
+    margin-top: -18rem;
+  }
+  #persona {
+    top: 122rem;
+    left: 34rem;
+    width: 20%;
+  }
+  #texto-persona {
+    position: relative;
+    left: -12rem;
+    top: 4rem;
+    width: 50%;
+    font-size: 20px;
+  }
+  #chat-btn {
+    margin-left: 36rem;
+    margin-top: 5rem;
+    font-size: 17px;
+  }
+  .rodapé {
+    width: 85.4rem;
+    height: 45rem;
+    position: absolute;
+    top: 159rem;
+  }
+  .texto-1 {
+    position: absolute;
+    top: -55px;
+    left: -30px;
+  }
+  .cabeçalho-btn {
+    position: relative;
+    top: 70px;
+    left: 115px;
+  }
+  .btn-1 {
+    margin-top: 70px;
+    margin-left: 80px;
+  }
+  .btn-2 {
+    margin-top: 30px;
+    margin-left: 80px;
+  }
+  #botoes-rodape {
+    width: 8rem;
+    height: 2.5rem;
+  }
+  .btn-1 {
+    margin-top: -30px;
+    margin-left: 350px;
+    gap: 1.5rem;
+  }
+  .btn-2 {
+    margin-left: 350px;
+    gap: 1.5rem;
+  }
+  #contato {
+    margin-top: 90px;
+  }
+}
+
+
+
+/* Desktops and Laptops (max-width: 1366px - Your existing query) */
+@media screen and (max-width: 1366px) {
+    #logo-site {
+        width: 10%;
+        margin-left: 5vw; /* Maintain responsive margin */
+    }
+    .cabeçalho {
+        font-size: 0.9rem; /* Slightly smaller font */
+        gap: 1.5rem; /* Smaller gap */
+        top: 2rem;
+        justify-content: center; /* Ensure it's centered */
+        left: unset; /* Remove fixed left */
+    }
+    .inicio {
+        width: 70%; /* Increased width for text */
+        font-size: 1.8rem;
+        margin-top: 8rem;
+    }
+    #inicio-btn {
+        width: 150px; /* Slightly smaller button */
+        height: 45px;
+        font-size: 0.9rem;
+        margin-top: 3rem; /* Adjust margin */
+    }
+
+    /* Correção Section */
+    .correção {
+        padding-top: 5rem;
+    }
+    #fundo-site-2 {
+        height: 50rem; /* Adjusted height */
+    }
+    .texto-correção {
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+    }
+    .texto-correção-2 {
+        font-size: 1rem;
+        width: 80%;
+        margin-top: 2rem;
+    }
+    .container {
+        margin-top: 3rem; /* Adjusted margin */
+        padding: 20px;
+    }
+    .notification {
+        width: 80%;
+        max-width: 350px;
+        font-size: 1rem;
+    }
+    .bx-info-circle {
+        font-size: 1.3rem;
+    }
+
+    /* Sobre Section */
+    .sobre {
+        padding-top: 5rem;
+    }
+    #fundo-site-3 {
+        height: 45rem; /* Adjusted height */
+    }
+    #texto-sobre {
+        font-size: 2rem;
+        margin-top: 3rem;
+    }
+    #hr-sobre {
+        width: 25%;
+        max-width: 250px;
+    }
+    #texto-sobre-2 {
+        font-size: 1.2rem;
+        width: 85%;
+    }
+
+    /* Assistencia Section */
+    .assistencia {
+        padding-top: 5rem;
+    }
+    #fundo-site-4 {
+        height: 45rem; /* Adjusted height */
+    }
+    #persona {
+        width: 25%;
+        max-width: 300px;
+        margin-top: 2rem;
+    }
+    #texto-persona {
+        font-size: 1.1rem;
+        width: 80%;
+        margin-top: 1.5rem;
+    }
+    #chat-btn {
+        margin-top: 1.5rem;
+        font-size: 1rem;
+        width: 180px;
+        height: 40px;
+    }
+
+    /* Rodapé */
+    .rodapé {
+        padding: 2rem 0.5rem; /* Reduced padding */
+    }
+    .texto-1 {
+        margin: 1.5rem 0.5rem;
+    }
+    .texto-1 > p {
+        font-size: 0.9rem;
+    }
+    .cabeçalho-btn {
+        margin: 1.5rem 0.5rem;
+        order: 3; /* Change order to appear below contact on smaller screens */
+    }
+    #contato {
+        margin: 1.5rem 0.5rem;
+        order: 2; /* Change order to appear below main text */
+    }
+    #botoes-rodape {
+        width: 120px;
+        height: 35px;
+        font-size: 0.9rem;
+    }
+    .rodapé-icons {
+        gap: 0.8rem;
+    }
+    .bxl-instagram, .bxl-twitter, .bxl-tiktok {
+        width: 35px;
+        height: 35px;
+        font-size: 1.1rem;
+    }
+}
+
+/* Tablets (max-width: 768px) */
+@media screen and (max-width: 768px) {
+    #fundo-site, #fundo-site-2, #fundo-site-3, #fundo-site-4 {
+      display: none;
+    }
+    #logo-site {
+        width: 15%;
+        margin-left: 3.5rem;
+    }
+    .bx-user {
+        left: 2rem;
+        top: -55px;
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+    }
+    #user-menu {
+        width: 200px;
+        top: 65px;
+        right: 2vw;
+        padding: 15px;
+    }
+    #user-email {
+        font-size: 0.9rem;
+    }
+    #sair-btn {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }
+    .cabeçalho {
+        flex-direction: column; /* Stack header links vertically */
+        align-items: center; /* Center them */
+        position: relative; /* Remove absolute positioning */
+        top: 0;
+        left: 0;
+        margin-top: 20px; /* Add margin from logo */
+        font-size: 1rem;
+        gap: 0.8rem; /* Smaller gap */
+    }
+
+    .inicio {
+        width: 85%;
+        text-align: center;
+        font-size: 1.5rem;
+        margin-top: 3rem;
+        left: 3.5rem;
+    }
+    #inicio-btn {
+        width: 140px;
+        height: 40px;
+        font-size: 1rem;
+        margin-top: -10rem;
+        left: 19.5rem;
+    }
+
+    /* Correção Section */
+    .correção {
+        padding-top: 3rem;
+    }
+    #fundo-site-2 {
+        height: 40rem; /* Further adjusted height */
+    }
+    .texto-correção {
+        font-size: 1.8rem;
+    }
+    .texto-correção-2 {
+        font-size: 0.9rem;
+        width: 90%;
+    }
+    .container {
+        max-width: 90%; /* Wider on tablets */
+        margin-top: 2rem;
+        padding: 15px;
+    }
+    .container > h2 {
+        font-size: 1.2rem;
+    }
+    .custom-file-label,
+    #saveButton,
+    #resetButton {
+        font-size: 0.9rem;
+        padding: 10px 20px;
+    }
+    textarea {
+        min-height: 120px;
+    }
+    .notification {
+        width: 90%;
+        max-width: 300px;
+        font-size: 0.9rem;
+    }
+    .bx-info-circle {
+        font-size: 1.2rem;
+    }
+
+    /* Sobre Section */
+    .sobre {
+        padding-top: 3rem;
+    }
+    #fundo-site-3 {
+        height: 40rem;
+    }
+    #texto-sobre {
+        font-size: 1.8rem;
+        margin-top: 2rem;
+    }
+    #hr-sobre {
+        width: 30%;
+        max-width: 200px;
+    }
+    #texto-sobre-2 {
+        font-size: 1.1rem;
+        width: 90%;
+    }
+
+    /* Assistencia Section */
+    .assistencia {
+        padding-top: 3rem;
+    }
+    #fundo-site-4 {
+        height: 40rem;
+    }
+    #persona {
+        width: 35%;
+        max-width: 250px;
+    }
+    #texto-persona {
+        font-size: 1rem;
+        width: 90%;
+    }
+    #chat-btn {
+        width: 160px;
+        height: 35px;
+        font-size: 0.9rem;
+    }
+
+    /* Rodapé */
+    .rodapé {
+        flex-direction: column; /* Stack footer columns vertically */
+        align-items: center; /* Center them */
+        padding: 1.5rem 0.5rem;
+    }
+    .texto-1, .cabeçalho-btn, #contato {
+        margin: 1rem 0; /* Adjusted margin */
+        text-align: center; /* Ensure centering */
+        flex: unset; /* Remove flex properties that were causing issues on small screens */
+        width: 90%; /* Take more width */
+        max-width: 400px; /* Max width */
+    }
+    .btn-1, .btn-2 {
+        align-items: center; /* Center buttons within their group */
+        gap: 0.8rem;
+    }
+    #botoes-rodape {
+        width: 100px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+    .rodapé-icons {
+        gap: 0.6rem;
+    }
+    .bxl-instagram, .bxl-twitter, .bxl-tiktok {
+        width: 30px;
+        height: 30px;
+        font-size: 1rem;
+    }
+}
+
+/* Mobile Phones (max-width: 480px) */
+@media screen and (max-width: 480px) {
+    #logo-site {
+        width: 20%;
+        margin-left: 1rem;
+    }
+    .bx-user {
+        right: 2rem;
+        top: -40px;
+        width: 20px;
+        height: 20px;
+        font-size: 16px;
+    }
+    #user-menu {
+        width: 30px;
+        top: 55px;
+        padding: 10px;
+    }
+    #user-email {
+        font-size: 0.8rem;
+    }
+    #sair-btn {
+        font-size: 0.7rem;
+        padding: 5px 8px;
+    }
+    .cabeçalho {
+        margin-top: 10px;
+        font-size: 0.9rem;
+        gap: 0.5rem;
+    }
+
+    .inicio {
+        width: 80%;
+        text-align: center;
+        font-size: 1rem;
+        margin-top: 2rem;
+        margin-left: -4.8rem;
+    }
+    #inicio-btn {
+        width: 120px;
+        height: 35px;
+        font-size: 0.7rem;
+        margin-top: 1.5rem;
+        margin-left: -50rem;
+    }
+
+    /* Correção Section */
+    .correção {
+        padding-top: 2rem;
+    }
+    #fundo-site-2 {
+        height: 30rem; /* Smaller height for mobile */
+    }
+    .texto-correção {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    .texto-correção h1 {
+        display: block; /* Stack h1s on small mobile */
+        margin: 0 auto; /* Center them */
+    }
+    .texto-correção-2 {
+        font-size: 0.8rem;
+        width: 95%;
+        margin-top: 1.5rem;
+    }
+    .container {
+        max-width: 95%;
+        padding: 10px;
+    }
+    .container > h2 {
+        font-size: 1rem;
+    }
+    .custom-file-label,
+    #saveButton,
+    #resetButton {
+        font-size: 0.8rem;
+        padding: 8px 15px;
+    }
+    textarea {
+        min-height: 100px;
+        padding: 10px;
+    }
+    .notification {
+        width: 95%;
+        font-size: 0.8rem;
+        padding: 10px;
+    }
+    .bx-info-circle {
+        font-size: 1rem;
+    }
+
+    /* Sobre Section */
+    .sobre {
+        padding-top: 2rem;
+    }
+    #fundo-site-3 {
+        height: 35rem;
+    }
+    #texto-sobre {
+        font-size: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    #hr-sobre {
+        width: 40%;
+        max-width: 150px;
+    }
+    #texto-sobre-2 {
+        font-size: 0.9rem;
+        width: 95%;
+    }
+
+    /* Assistencia Section */
+    .assistencia {
+        padding-top: 2rem;
+    }
+    #fundo-site-4 {
+        height: 35rem;
+    }
+    #persona {
+        width: 45%;
+        max-width: 200px;
+    }
+    #texto-persona {
+        font-size: 0.9rem;
+        width: 95%;
+    }
+    #chat-btn {
+        width: 140px;
+        height: 30px;
+        font-size: 0.8rem;
+    }
+
+    /* Rodapé */
+    .rodapé {
+        padding: 1rem 0.5rem;
+    }
+    .texto-1, .cabeçalho-btn, #contato {
+        margin: 0.8rem 0;
+        width: 95%;
+    }
+    #botoes-rodape {
+        width: 90px;
+        height: 28px;
+        font-size: 0.7rem;
+    }
+    .rodapé-icons {
+        gap: 0.5rem;
+    }
+    .bxl-instagram, .bxl-twitter, .bxl-tiktok {
+        width: 25px;
+        height: 25px;
+        font-size: 0.9rem;
+    }
+}

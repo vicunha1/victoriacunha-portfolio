@@ -1,94 +1,140 @@
+
+<!--mudar-->
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Demonstração responsiva do Correcting, projeto de correção de redações com a assistente Sophia Duarte.">
-<title>Correcting · Demonstração</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--fonte-->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&display=swap" rel="stylesheet">
+  <!--icons-->
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="correcting.css">
+  <title>Correcting</title>
 <style>
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#3d2716;background:#fff8f1}
-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#82502c;color:#fff}
-.marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
-.marca img{width:38px;height:38px;object-fit:contain}
-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-nav a{color:#f3ddc8;text-decoration:none;font-size:13px;font-weight:700;padding:7px 10px;border-radius:999px}
-nav a:hover{background:#fff;color:#82502c}
-section{padding:44px 20px;max-width:980px;margin:0 auto;scroll-margin-top:76px}
-.hero{padding-top:56px}
-.selo{display:inline-block;background:#f3ddc8;color:#82502c;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-h1{font-size:clamp(32px,7vw,58px);line-height:1.08;margin:16px 0;color:#82502c}
-h2{font-size:clamp(24px,5vw,36px);margin:0 0 12px;color:#82502c}
-p{line-height:1.7;font-size:16px}
-.botao{display:inline-block;margin-top:18px;background:#82502c;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:12px 20px}
-.grade{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
-.cartao{background:#fff;border:1px solid #e8c39a;border-radius:18px;padding:20px}
-label{font-weight:800;color:#82502c}
-textarea{width:100%;min-height:150px;margin-top:10px;border:1px solid #e8c39a;border-radius:14px;padding:14px;font:inherit;resize:vertical;background:#fffdf9}
-.aviso{font-size:13px;color:#6b4a2f}
-.sophia{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(160deg,#975e34,#82502c);color:#fff;border-radius:20px;padding:20px}
-.sophia img{width:72px;height:72px;object-fit:cover;border-radius:50%;background:#fff;border:2px solid #e8c39a;flex:none}
-.sophia strong{display:block;font-size:18px}
-.sophia span{display:block;font-size:12px;color:#f3ddc8;margin:3px 0 10px}
-.sophia p{margin:0;background:#fff8f1;color:#3d2716;border-radius:14px;border-bottom-left-radius:4px;padding:12px 14px}
-footer{padding:22px 20px;background:#82502c;color:#f3ddc8;text-align:center;font-size:13px}
-@media(max-width:700px){
-  header{align-items:flex-start}
-  .grade{grid-template-columns:1fr}
-  section{padding:36px 18px}
-  .sophia{flex-direction:column}
+/* Demonstração responsiva do site original, sem login/API */
+html,body{max-width:100%;overflow-x:hidden}
+img{max-width:100%}
+.demo-aviso{position:sticky;top:0;z-index:50;background:#82502c;color:#fff;text-align:center;padding:9px 14px;font:700 13px system-ui,sans-serif}
+.container{max-width:min(920px,94vw);margin-left:auto;margin-right:auto}
+textarea{max-width:100%}
+@media(max-width:768px){
+  .cabeçalho{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+  .inicio,.correção,.sobre,.assistencia,.rodapé{max-width:100vw;overflow:hidden}
+  #persona{max-width:62vw;height:auto}
 }
 </style>
 </head>
-<body>
-<header>
-  <div class="marca"><img src="logo.png" alt="Logo do Correcting">CORRECTING</div>
-  <nav>
+<body id="inicio">
+<div class="demo-aviso">Demonstração do site original do Correcting, adaptada para celular com auxílio de IA. Login e correção automática desativados.</div>
+<!--cabeçalho-->
+    <img id="fundo-site" src="img/fundosite.png">
+    <a href="#"><img id="logo-site" src="img/logosite.png"></a>
+      <i class='bx bx-user' id="user-icon"></i>
+    <div id="user-menu">
+      <p id="user-email">
+        
+      </p>
+    
+        <button id="sair-btn">Sair</button>
+    
+  </div>
+  <div class="cabeçalho">
     <a href="#inicio">Início</a>
-    <a href="#correcao">Correção</a>
-    <a href="#sobre">Sobre nós</a>
-    <a href="#assistencia">Assistência</a>
-  </nav>
-</header>
-<main>
-  <section class="hero" id="inicio">
-    <span class="selo">Demonstração</span>
-    <h1>Aprimore sua escrita com correção detalhada e feedback.</h1>
-    <p>Projeto de correção de redações criado em 2024, nas cores originais marrons e caramelo. Esta é uma demonstração responsiva: login, cadastro e correção automática não estão ativos aqui.</p>
-    <a class="botao" href="#correcao">Ver como funciona</a>
-  </section>
-  <section id="correcao">
-    <h2>Como funciona o Correcting?</h2>
-    <p>Selecione uma imagem ou digite o texto manualmente. No sistema original, a correção é automática e depois você copia as correções.</p>
-    <div class="grade">
-      <div class="cartao">
-        <label for="texto">Texto da redação</label>
-        <textarea id="texto" placeholder="Digite ou cole o texto da redação aqui..."></textarea>
-      </div>
-      <div class="cartao">
-        <label for="corrigido">Redação corrigida</label>
-        <textarea id="corrigido" readonly placeholder="Na demonstração, a correção automática fica desativada."></textarea>
-        <p class="aviso">Demonstração visual do projeto, sem login e sem chaves de API.</p>
-      </div>
+    <a href="#fundo-site-2">Correção</a>
+    <a href="#fundo-site-3">Sobre nós</a>
+    <a href="#fundo-site-4">Assistência</a>
+    <a href="#contato">Contato</a>
     </div>
+<!--início-->
+  <section class="inicio">
+    <h1 class="scroll-animation texto-inicio">Aprimore sua escrita e habilidades com a ajuda da nossa correção detalhada e feedback atualizado.</h1>
   </section>
-  <section id="sobre">
-    <h2>Sobre o Correcting</h2>
-    <p>O Correcting foi criado para facilitar o aprendizado de estudantes que desejam melhorar sua escrita. A plataforma permite escanear redações para receber correções, comentários e sugestões de melhoria, apoiando a preparação para provas, vestibulares e a escrita acadêmica.</p>
-  </section>
-  <section id="assistencia">
-    <h2>Assistência</h2>
-    <div class="sophia">
-      <img src="persona.png" alt="Sophia Duarte">
-      <div>
-        <strong>Sophia Duarte</strong>
-        <span>Assistente do Correcting</span>
-        <p>Oi! Eu sou a Sophia Duarte, a assistente do Correcting. Estou aqui para te ajudar com redações, ideias e dicas para melhorar seu texto. Sobre o que você quer conversar?</p>
-      </div>
+  <div class="botao">
+      <button class="scroll-animation" id="inicio-btn" onclick="alert('Demonstração: login desativado.')">ENTRAR</button>
+  </div>
+
+<!--correção-->
+  <!--left-->
+  <section class="correção">
+    <img id="fundo-site-2" src="img/fundosite2.png">
+    <div class="scroll-animation texto-correção">
+        <h1 id="texto-1">COMO QUE</h1> 
+        <h1 id="texto-2">FUNCIONA O</h1>
+        <h1 id="texto-3">CORRECTING?</h1>
     </div>
+  <!--right-->
+    <div class="scroll-animation texto-correção-2">
+        <h1>SELECIONE UMA IMAGEM OU DIGITE O TEXTO MANUALMENTE, A CORREÇÃO SERÁ AUTOMÁTICA E DEPOIS CLIQUE EM "COPIAR CORREÇÕES".</h1>. 
+    </div>
+
+    <div class="container">
+  
+      <!-- Input de arquivo (oculto) -->
+      <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+      
+      <!-- Botão personalizado -->
+      <label for="fileInput" class="custom-file-label">Selecione uma imagem</label>
+      
+      <!-- Mensagem de status para o usuário -->
+      <p id="statusMessage"></p>
+    
+      <!-- Área de texto onde o texto extraído da imagem será exibido -->
+      <h2>Texto Extraído</h2>
+      <textarea id="extractedText" rows="10" cols="50" placeholder="O texto extraído será exibido aqui..."></textarea>
+    
+      <!-- Área de texto onde o texto corrigido será exibido -->
+      <h2>Redação Corrigida</h2>
+      <textarea id="correctedText" rows="10" cols="50" readonly placeholder="O texto corrigido será exibido aqui..."></textarea>
+    
+      <!-- Botões -->
+      <button id="saveButton" onclick="saveCorrections()">Copiar Correções</button>
+      <button id="resetButton" onclick="resetFields()">Repetir</button>
+    </div>
+
+    <!-- Container para as notificações -->
+    <div id="notification" class="notification">
+        <i class="bx bx-info-circle"></i>
+        <span id="notificationMessage">Mensagem de notificação</span>
+    </div>
+    
+    
   </section>
-</main>
-<footer>Correcting · Demonstração do projeto original de 2024</footer>
+
+<!--sobre-->
+  <section class="sobre">
+    <img id="fundo-site-3" src="img/fundosite3.png">
+      <h1 class="scroll-animation" id="texto-sobre">SOBRE O CORRECTING</h1>
+      <hr id="hr-sobre">
+      <p class="scroll-animation" id="texto-sobre-2">A empresa Correcting foi criada para facilitar o aprendizado de estudantes que desejam melhorar sua escrita. Reconhecendo que a redação é um desafio em exames, a plataforma permite que os alunos escaneiem suas redações para receber correções, comentários e sugestões da melhoria. Combinando tecnologia e expertise humana, a Correcting apoia a preparação para as provas, vestibulares  e o desenvolvimento de habilidades profissionais em escrita acadêmica.</p>
+  </section>
+<!--assistencia-->
+  <section class="assistencia" id="assistencia">
+    <img id="fundo-site-4" src="img/fundosite4.png">
+    <img id="persona" src="img/persona.png">
+    <p class="scroll-animation" id="texto-persona">Oi! Meu nome é Sophia Duarte e estou aqui para te ajudar com qualquer dúvida sobre redações. Se precisar de orientação, ideias, ou dicas para melhorar seu texto, é só me chamar no chat! Vou adorar ajudar você a encontrar as melhores respostas e tornar seu processo de escrita mais fácil.</p>
+      <button class="scroll-animation" id="chat-btn" onclick="document.getElementById('assistencia').scrollIntoView({behavior:'smooth'})">Fale comigo aqui!</button>
+  </section>
+<!--rodapé-->
+  <section class="rodapé">
+    <div class="texto-1">
+        <h1>Correcting</h1><br>
+        <p>O Correcting tem como objetivo ajudar as pessoas a melhorar suas habilidades de escrita e aprimorar as suas redações.</p>
+    </div>
+    <div class="cabeçalho-btn">
+        <div class="btn-1">
+            <a href="#inicio"><button id="botoes-rodape"><i class='bx bx-search botao-1'></i>Início</button></a>
+            <a href="#fundo-site-2"><button id="botoes-rodape"><i class='bx bx-search botao-2'></i>Correção</button></a>
+        </div>
+        <div class="btn-2">
+            <a href="#fundo-site-3"><button id="botoes-rodape"><i class='bx bx-search botao-3'></i>Sobre nós</button></a>
+            <a href="#fundo-site-4"><button id="botoes-rodape"><i class='bx bx-search botao-4'></i>Assistência</button></a>
+        </div>
+      </div>
+    </section><!--mudar-->
+  
+    
 </body>
 </html>
