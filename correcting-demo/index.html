@@ -30,6 +30,25 @@ footer{background:#82502c;color:#fff;padding:34px 20px;text-align:center}footer 
 .hero-card strong{font-size:30px}.hero-card span{line-height:1.6}.sobre-card{background:#975e34}
 .sophia img{width:min(300px,72vw);aspect-ratio:1;object-fit:cover;object-position:center;border-radius:50%;border:8px solid #f3ddc8;background:#fff}
 @media(max-width:760px){.hero,#correcao,#sobre,#assistencia{padding:26px 20px}.hero-card{min-height:0}}
+
+/* Sobre marrom como no original; sem quadradinhos extras */
+.hero{grid-template-columns:1fr}
+#sobre{background:#82502c;color:#fff;grid-template-columns:1fr}
+#sobre h2{color:#fff}
+#chat-abrir{position:fixed;right:18px;bottom:18px;z-index:60;width:64px;height:64px;border:3px solid #fff;border-radius:50%;padding:0;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.28);cursor:pointer;background:#fff}
+#chat-abrir img{width:100%;height:100%;object-fit:cover}
+#mini-chat{position:fixed;right:18px;bottom:94px;z-index:61;width:min(360px,calc(100vw - 28px));background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 22px 55px rgba(0,0,0,.30);border:1px solid #ead2bd}
+.mini-chat-topo{display:flex;align-items:center;gap:10px;background:#82502c;color:#fff;padding:12px 14px}
+.mini-chat-topo img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.mini-chat-topo span{display:block;font-size:12px;opacity:.9}
+#chat-fechar{margin-left:auto;background:transparent;border:0;color:#fff;font-size:28px;cursor:pointer}
+#chat-mensagens{height:300px;overflow:auto;padding:14px;background:#fff8f1}
+.msg{max-width:86%;padding:10px 12px;border-radius:16px;line-height:1.45;font-size:14px}
+.sophia-msg{background:#f3ddc8;color:#3d2413}
+.msg.eu{background:#975e34;color:#fff;margin-left:auto}
+.mini-chat-envio{display:flex;gap:8px;padding:10px;background:#fff}
+.mini-chat-envio input{flex:1;min-width:0;border:1px solid #d9b995;border-radius:999px;padding:11px 14px;font:inherit}
+.mini-chat-envio button{background:#82502c;color:#fff;border:0;border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -47,7 +66,7 @@ footer{background:#82502c;color:#fff;padding:34px 20px;text-align:center}footer 
       <p>O Correcting foi criado para ajudar estudantes a revisar redações, organizar ideias e melhorar a escrita com apoio da tecnologia.</p>
       <a class="btn" href="#correcao">Começar</a>
     </div>
-    <div class="hero-card"><strong>Correção de redações</strong><span>Design, estrutura web e chatbot integrados em um projeto de equipe.</span></div>
+    
   </section>
   <section id="correcao">
     <h2>Como funciona o Correcting?</h2>
@@ -59,7 +78,7 @@ footer{background:#82502c;color:#fff;padding:34px 20px;text-align:center}footer 
     <p><button class="btn" type="button" onclick="alert('Correção automática indisponível no momento.')">Copiar correções</button></p>
   </section>
   <section class="grid" id="sobre">
-    <div class="hero-card sobre-card"><strong>Projeto de equipe</strong><span>As cores das seções remetem ao site original.</span></div>
+    
     <div>
       <h2>Sobre o Correcting</h2>
       <p>Projeto desenvolvido em equipe para apoiar a escrita de redações, unindo design, programação web e inteligência artificial.</p>
@@ -79,5 +98,30 @@ footer{background:#82502c;color:#fff;padding:34px 20px;text-align:center}footer 
   <img src="img/logosite.png" alt="Logo do Correcting">
   <p>Correcting — adaptação responsiva com auxílio de IA a partir do projeto original.</p>
 </footer>
+
+<button id="chat-abrir" type="button" aria-label="Abrir chat com a Sophia"><img src="img/persona.png" alt=""></button>
+<div id="mini-chat" hidden>
+  <div class="mini-chat-topo"><img src="img/persona.png" alt=""><div><strong>Sophia Duarte</strong><span>Assistente do Correcting</span></div><button id="chat-fechar" type="button" aria-label="Fechar chat">×</button></div>
+  <div id="chat-mensagens"><p class="msg sophia-msg">Oi! Eu sou a Sophia Duarte. Posso te ajudar com ideias, estrutura da redação e dicas de escrita. Sobre o que você quer conversar?</p></div>
+  <div class="mini-chat-envio"><input id="chat-texto" type="text" placeholder="Escreva para a Sophia..."><button id="chat-enviar" type="button">Enviar</button></div>
+</div>
+<script>
+const miniChat=document.getElementById('mini-chat'),mensagens=document.getElementById('chat-mensagens'),campo=document.getElementById('chat-texto');
+document.getElementById('chat-abrir').onclick=()=>{miniChat.hidden=false;campo.focus()};
+document.getElementById('chat-fechar').onclick=()=>miniChat.hidden=true;
+function responder(){
+ const texto=campo.value.trim(); if(!texto)return;
+ mensagens.insertAdjacentHTML('beforeend','<p class="msg eu"></p>'); mensagens.lastChild.textContent=texto; campo.value='';
+ const t=texto.toLowerCase(); let r='Entendi! Me conta um pouco mais: qual é o tema da sua redação e em que parte você travou?';
+ if(t.includes('introdu'))r='Para a introdução, apresente o tema, contextualize o problema e termine com sua tese. Quer tentar escrever a primeira frase?';
+ else if(t.includes('conclus'))r='Na conclusão, retome sua tese e proponha uma intervenção: quem faz, o que faz, como faz e para quê.';
+ else if(t.includes('tema')||t.includes('ideia'))r='Vamos pensar juntas: quais são as causas, consequências e possíveis soluções desse tema?';
+ else if(t.includes('oi')||t.includes('olá')||t.includes('ola'))r='Oi! Que bom te ver por aqui. Quer ajuda com introdução, desenvolvimento ou conclusão?';
+ setTimeout(()=>{mensagens.insertAdjacentHTML('beforeend','<p class="msg sophia-msg"></p>');mensagens.lastChild.textContent=r;mensagens.scrollTop=mensagens.scrollHeight},350);
+ mensagens.scrollTop=mensagens.scrollHeight;
+}
+document.getElementById('chat-enviar').onclick=responder;
+campo.addEventListener('keydown',e=>{if(e.key==='Enter')responder()});
+</script>
 </body>
 </html>
