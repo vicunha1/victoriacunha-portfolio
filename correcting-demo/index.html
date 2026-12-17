@@ -129,7 +129,7 @@ document.querySelectorAll('nav a[href^="#"]').forEach(link=>{
     const alvo=document.querySelector(link.getAttribute('href'));
     if(!alvo)return;
     event.preventDefault();
-    alvo.scrollIntoView({behavior:'smooth',block:'start'});
+    window.scrollTo({top:alvo.offsetTop-20,behavior:'smooth'});
     history.replaceState(null,'',link.getAttribute('href'));
   });
 });
