@@ -193,3 +193,9 @@ footer{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; pa
   35%{box-shadow:0 0 0 4px rgba(255,255,255,.55)}
   100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}
 }
+
+/* Cards fechados azuis de verdade, não cinza escuro */
+.card,.card.correcting,.card.estante,.card.history{background:linear-gradient(160deg,#16409b,#0d2f7d); border-color:#5b7fe0; color:#fff}
+@media(hover:none){
+  .card:hover:not(.ativo){background:linear-gradient(160deg,#16409b,#0d2f7d) !important; border-color:#5b7fe0 !important}
+}
