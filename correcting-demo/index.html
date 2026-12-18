@@ -70,12 +70,16 @@ section{scroll-margin-top:20px}</style>
   </section>
   <section id="correcao">
     <h2>Como funciona o Correcting?</h2>
-    <p>Selecione uma imagem ou digite o texto manualmente. Na versão original, a correção era automática; a correção é automática.</p>
+    <p>Digite ou cole o texto e a correção aparece automaticamente ao lado, enquanto você escreve.</p>
     <div class="grid">
       <div class="card"><label for="texto">Texto extraído</label><textarea id="texto" placeholder="Digite ou cole sua redação aqui..."></textarea></div>
-      <div class="card"><label for="corrigido">Redação corrigida</label><textarea id="corrigido" placeholder="A correção apareceria aqui na versão completa." readonly></textarea></div>
+      <div class="card"><label for="corrigido">Redação corrigida</label><textarea id="corrigido" placeholder="O texto corrigido será exibido aqui..." readonly></textarea></div>
     </div>
-    <p><button class="btn" type="button" onclick="alert('Correção automática indisponível no momento.')">Copiar correções</button></p>
+    <p id="correcao-status" role="status" aria-live="polite" style="min-height:1.5em"></p>
+    <p style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn" type="button" id="copiar-correcoes">Copiar correções</button>
+      <button class="btn" type="button" id="refazer">Refazer</button>
+    </p>
   </section>
   <section class="grid" id="sobre">
     
@@ -122,6 +126,561 @@ function responder(){
 }
 document.getElementById('chat-enviar').onclick=responder;
 campo.addEventListener('keydown',e=>{if(e.key==='Enter')responder()});
+</script>
+<script src="dicionario.js"></script>
+<script>
+// Correção automática enquanto digita, como no projeto original (LanguageTool, sem chave).
+(function(){
+  const entrada=document.getElementById('texto');
+  const saida=document.getElementById('corrigido');
+  const status=document.getElementById('correcao-status');
+  const botaoCopiar=document.getElementById('copiar-correcoes');
+  const botaoRefazer=document.getElementById('refazer');
+  let espera=null, esperaLocal=null, esperaCompleta=null, requisicaoAtual=null, sequencia=0;
+
+  // Correção básica imediata, feita na própria página enquanto a pessoa digita.
+  // Serve de resposta instantânea e de reserva se o serviço externo não responder.
+  // Cobre: grafias erradas comuns, acentos por regra de terminação, concordâncias
+  // comuns e palavras parecidas com uma palavra conhecida (erro de uma letra).
+  const correcaoLocal=(()=>{
+    const trocas={
+      nao:'não',tambem:'também',voce:'você',voces:'vocês',ja:'já',ate:'até',
+      apos:'após',atraves:'através',entao:'então',sao:'são',estao:'estão',vao:'vão',
+      licao:'lição',redacao:'redação',educacao:'educação',informacao:'informação',
+      solucao:'solução',conclusao:'conclusão',introducao:'introdução',opiniao:'opinião',
+      questao:'questão',situacao:'situação',populacao:'população',saude:'saúde',
+      facil:'fácil',dificil:'difícil',possivel:'possível',impossivel:'impossível',
+      necessario:'necessário',necessaria:'necessária',historia:'história',memoria:'memória',
+      area:'área',politica:'política',publico:'público',publica:'pública',unico:'único',
+      unica:'única',ultimo:'último',ultima:'última',proximo:'próximo',proxima:'próxima',
+      numero:'número',metodo:'método',analise:'análise',pratica:'prática',tecnica:'técnica',
+      basico:'básico',basica:'básica',logico:'lógico',economico:'econômico',
+      concerteza:'com certeza',comcerteza:'com certeza',derrepente:'de repente',
+      derepente:'de repente',menas:'menos',seje:'seja',esteje:'esteja',
+      excessao:'exceção',exessao:'exceção',atravez:'através',concientizar:'conscientizar',
+      previlegio:'privilégio',merito:'mérito',credito:'crédito',debito:'débito',
+      capitulo:'capítulo',titulo:'título',paragrafo:'parágrafo',topico:'tópico',
+      grafico:'gráfico',estatistica:'estatística',matematica:'matemática',
+      portugues:'português',ingles:'inglês',frances:'francês',
+      // grafias erradas muito comuns
+      caza:'casa',jente:'gente',jenti:'gente',fasso:'faço',fasa:'faça',
+      conhesso:'conheço',comesso:'começo',cabessa:'cabeça',pessa:'peça',
+      diser:'dizer',dise:'disse',quiz:'quis',quizer:'quiser',trousse:'trouxe',
+      hontem:'ontem',hoije:'hoje',amanha:'amanhã',atraz:'atrás',tras:'trás',
+      atraiz:'atrás',porisso:'por isso',apartir:'a partir',emcima:'em cima',
+      caicha:'caixa',enchergar:'enxergar',enchuto:'enxuto',enchame:'enxame',
+      portuguez:'português',francez:'francês',inglez:'inglês',
+      felis:'feliz',nois:'nós',pra:'para',pro:'para o',pros:'para os',pras:'para as',
+      vc:'você',vcs:'vocês',tb:'também',tbm:'também',pq:'porque',hj:'hoje',mto:'muito',
+      la:'lá',so:'só',pe:'pé',fe:'fé',cha:'chá',po:'pó',bau:'baú',
+      mes:'mês',tres:'três',japones:'japonês',chines:'chinês',holandes:'holandês',
+      irlandes:'irlandês',escoces:'escocês',campones:'camponês',burgues:'burguês',
+      fregues:'freguês',marques:'marquês',alias:'aliás',herois:'heróis',
+      papeis:'papéis',hoteis:'hotéis',faceis:'fáceis',dificeis:'difíceis',
+      uteis:'úteis',moveis:'móveis',imoveis:'imóveis',fieis:'fiéis',aneis:'anéis',
+      niveis:'níveis',lapis:'lápis',tenis:'tênis',iris:'íris',oasis:'oásis',
+      onibus:'ônibus',virus:'vírus',bonus:'bônus',album:'álbum',forum:'fórum',
+      alem:'além',porem:'porém',ninguem:'ninguém',alguem:'alguém',convem:'convém',
+      mantem:'mantém',contem:'contém',detem:'detém',obtem:'obtém',intervem:'intervém',
+      refem:'refém',armazem:'armazém',parabens:'parabéns',armazens:'armazéns',
+      chapeu:'chapéu',trofeu:'troféu',ceu:'céu',veu:'véu',reu:'réu',heroi:'herói',
+      destroi:'destrói',constroi:'constrói',corroi:'corrói',
+      sofa:'sofá',guarana:'guaraná',maracuja:'maracujá',acai:'açaí',jacare:'jacaré',
+      cafe:'café',chale:'chalé',file:'filé',pure:'purê',cliche:'clichê',
+      dossie:'dossiê',atelie:'ateliê',bebe:'bebê',
+      saida:'saída',conteudo:'conteúdo',periodo:'período',duvida:'dúvida',
+      divida:'dívida',lagrima:'lágrima',arvore:'árvore',camera:'câmera',
+      lampada:'lâmpada',fabrica:'fábrica',maquina:'máquina',pagina:'página',
+      sabado:'sábado',musica:'música',fisica:'física',historico:'histórico',
+      historica:'histórica',domestico:'doméstico',domestica:'doméstica',
+      cientifico:'científico',cientifica:'científica',especifico:'específico',
+      especifica:'específica',pacifico:'pacífico',pacifica:'pacífica',
+      magnifico:'magnífico',magnifica:'magnífica',prolifico:'prolífico',
+      beatifico:'beatífico',honorifico:'honorífico',semantica:'semântica',
+      espirito:'espírito',gaucho:'gaúcho',judaismo:'judaísmo',heroismo:'heroísmo',
+      egoismo:'egoísmo',altruismo:'altruísmo',hinduismo:'hinduísmo',
+      otimo:'ótimo',otima:'ótima',minimo:'mínimo',minima:'mínima',maximo:'máximo',
+      maxima:'máxima',intimo:'íntimo',intima:'íntima',legitimo:'legítimo',
+      legitima:'legítima',anonimo:'anônimo',anonima:'anônima',sinonimo:'sinônimo',
+      antonimo:'antônimo',fenomeno:'fenômeno',pessimo:'péssimo',pessima:'péssima',
+      setimo:'sétimo',setima:'sétima',decimo:'décimo',decima:'décima',
+      premio:'prêmio',genio:'gênio',serio:'sério',seria:'séria',gremio:'grêmio',
+      boemio:'boêmio',bienio:'biênio',vicio:'vício',ocio:'ócio',socio:'sócio',
+      familia:'família',mobilia:'mobília',farmacia:'farmácia',eficacia:'eficácia',
+      audacia:'audácia',falacia:'falácia',astucia:'astúcia',minucia:'minúcia',
+      luxuria:'luxúria',injuria:'injúria',comedia:'comédia',tragedia:'tragédia',
+      media:'média',enciclopedia:'enciclopédia',copia:'cópia',gloria:'glória',
+      vitoria:'vitória',celula:'célula',capsula:'cápsula',clausula:'cláusula',
+      valvula:'válvula',pelicula:'película',modulo:'módulo',estimulo:'estímulo',
+      util:'útil',inutil:'inútil',futil:'fútil',fossil:'fóssil',missil:'míssil',
+      reptil:'réptil',habil:'hábil',fragil:'frágil',agil:'ágil',docil:'dócil',
+      fertil:'fértil',esteril:'estéril',tactil:'tátil',projetil:'projétil',
+      textil:'têxtil',movel:'móvel',imovel:'imóvel',movil:'móvel',imovil:'imóvel',
+      orgao:'órgão',orgaos:'órgãos',orfao:'órfão',orfa:'órfã',farao:'faraó',
+      paos:'pães',escandio:'escândio',justica:'justiça',preguica:'preguiça',
+      cabeca:'cabeça',peca:'peça',comeca:'começa',conheca:'conheça',forca:'força',
+      ameaca:'ameaça',praca:'praça',graca:'graça',raca:'raça',
+      necessaria2:'necessária',diaria:'diária',horaria:'horária',contraria:'contrária',
+      ordinaria:'ordinária',primaria:'primária',secundaria:'secundária',
+      universitaria:'universitária',imaginaria:'imaginária',voluntaria:'voluntária',
+      proprietaria:'proprietária',funcionaria:'funcionária',empresaria:'empresária',
+      sintese:'síntese',hipotese:'hipótese',enfase:'ênfase',genese:'gênese',
+      brasil:'Brasil',video:'vídeo',oleo:'óleo',nucleo:'núcleo',materia:'matéria',materias:'matérias'
+    };
+    delete trocas.necessaria2;
+    // palavras certas que as regras de terminação mudariam errado
+    const excecoes=new Set(('cascavel alavanca arranca estanca despenca auditoria reitoria editoria '+
+      'bateria loteria cantaria falaria comeria beberia viveria faria diria iria teria veria daria '+
+      'padaria livraria papelaria maioria alegria galeria democracia burocracia diplomacia aristocracia '+
+      'harmonia sinfonia sintonia monotonia pneumonia antonia utopia miopia economia autonomia '+
+      'classifica identifica verifica justifica modifica qualifica simplifica amplifica intensifica '+
+      'diversifica unifica ratifica retifica certifica notifica planifica codifica decodifica '+
+      'personifica exemplifica glorifica santifica purifica clarifica fortifica edifica sacrifica '+
+      'significa dedico mastico caos sutil senhorio categoria teoria').split(' '));
+    // regras de terminação: [final sem acento, final certo, tamanho mínimo]
+    const regras=[
+      ['coes','ções',5],['cao','ção',5],['oes','ões',4],['aes','ães',4],['aos','ãos',4],
+      ['aveis','áveis',6],['iveis','íveis',6],['avel','ável',6],['ivel','ível',5],
+      ['ancia','ância',7],['encia','ência',7],['ario','ário',6],['orio','ório',7],
+      ['toria','tória',7],['icia','ícia',7],['anca','ança',7],['enca','ença',7],
+      ['issimo','íssimo',8],['issima','íssima',8],['ologo','ólogo',7],['ografo','ógrafo',7],
+      ['ometro','ômetro',8],['ametro','âmetro',8],['esimo','ésimo',7],['esima','ésima',7],
+      ['aculo','áculo',7],['iculo','ículo',7],['icula','ícula',8],
+      ['istico','ístico',8],['istica','ística',8],['astico','ástico',8],['astica','ástica',8],
+      ['ostico','óstico',8],['ostica','óstica',8],['ustico','ústico',7],['ustica','ústica',7],
+      ['atico','ático',7],['atica','ática',7],['etico','ético',6],['etica','ética',6],
+      ['itico','ítico',7],['itica','ítica',7],['otico','ótico',6],['otica','ótica',6],
+      ['ogico','ógico',7],['ogica','ógica',7],['afico','áfico',7],['afica','áfica',7],
+      ['edico','édico',6],['edica','édica',6],['omico','ômico',7],['omica','ômica',7],
+      ['olico','ólico',7],['olica','ólica',7],['eutico','êutico',8],['eutica','êutica',8],
+      ['autico','áutico',7],['autica','áutica',7],['imico','ímico',6],['imica','ímica',6],
+      ['amico','âmico',7],['amica','âmica',7],['emico','êmico',7],['emica','êmica',7],
+      ['onia','ônia',7],['inio','ínio',7],['enio','ênio',7],['erio','ério',7],
+      ['icio','ício',6],['ercio','ércio',7],['orcio','órcio',7],['ocio','ócio',6],
+      ['oprio','óprio',7],['anio','ânio',6],['aneo','âneo',7],['atil','átil',7],
+      ['agen','agem',6],['igen','igem',6],['ugen','ugem',6],['ao','ão',3]
+    ];
+    // vocabulário conhecido para corrigir erro de uma letra
+    const vocabulario=('casa caso capa cada cama cara gato pato rato sapo mesa cadeira porta janela quarto sala cozinha banheiro '+
+      'escola aluno aluna professor professora livro caderno caneta lápis borracha mochila aula prova nota trabalho emprego '+
+      'empresa dinheiro banco conta preço compra venda loja mercado feira rua cidade bairro estado mundo vida morte '+
+      'tempo dia noite manhã tarde semana mês ano hoje ontem amanha agora depois antes sempre nunca talvez muito pouco mais menos '+
+      'bem mal bom boa ruim grande pequeno alto baixo novo nova velho velha jovem bonito bonita feio feliz triste cansado '+
+      'doente forte fraco rápido lento facil dificil importante necessario possivel impossivel diferente igual certo errado '+
+      'verdade mentira amor ódio medo alegria raiva vergonha orgulho saudade vontade desejo sonho ideia pensamento palavra '+
+      'frase texto redacao leitura escrita língua portugues matematica historia geografia ciência arte musica filme foto '+
+      'video jogo bola praia campo floresta rio mar lago montanha ceu sol lua estrela chuva vento fogo terra água ar '+
+      'comida fruta pão leite cafe suco arroz feijão carne frango peixe salada bolo doce sal açúcar '+
+      'mãe pai filho filha irmão irmã amigo amiga familia criança homem mulher pessoa gente povo '+
+      'cabeca olho nariz boca orelha cabelo mão pe braço perna dedo corpo coração sangue osso pele '+
+      'roupa camisa calça vestido saia sapato chapeu bolsa relógio óculos chave carro onibus trem avião barco bicicleta '+
+      'telefone computador internet site pagina programa sistema rede dados informacao notícia jornal revista rádio televisão '+
+      'governo lei direito justica polícia saude hospital médico remédio doença tratamento paciente '+
+      'educacao ensino aprendizagem conhecimento cultura sociedade comunidade desenvolvimento crescimento problema solucao '+
+      'questao resposta pergunta exemplo forma maneira jeito tipo parte lado lugar ponto momento caso fato '+
+      'início fim meio centro frente tras cima baixo dentro fora perto longe esquerda direita norte sul leste oeste '+
+      'falar dizer pensar saber querer poder fazer ir vir ver olhar ouvir sentir viver morrer nascer crescer '+
+      'trabalhar estudar aprender ensinar escrever ler contar comprar vender pagar receber enviar trazer levar '+
+      'abrir fechar começar terminar continuar parar seguir voltar chegar sair entrar ficar passar '+
+      'gostar amar odiar preferir precisar tentar conseguir deixar colocar tirar pegar soltar segurar '+
+      'ajudar cuidar proteger respeitar valorizar reconhecer acreditar esperar lembrar esquecer entender explicar '+
+      'mostrar apresentar representar significar acontecer existir parecer tornar manter mudar melhorar piorar '+
+      'aumentar diminuir crescer cair subir descer correr andar nadar voar dormir acordar comer beber '+
+      'brincar jogar cantar dançar rir chorar sorrir gritar sussurrar conversar discutir concordar discordar '+
+      'primeiro segundo terceiro ultimo proximo anterior seguinte mesmo outro outra todo toda cada algum alguma nenhum nenhuma '+
+      'muito muita muitos muitas pouco pouca poucos poucas tanto tanta quanto quanta vários várias diversos diversas '+
+      'branco preta vermelho azul verde amarelo rosa roxo cinza marrom laranja dourado prateado '+
+      'feliz triste alegre contente preocupado nervoso calmo tranquilo ansioso cansada doente saudável forte fraca '+
+      'bonita feia alta baixa magra gorda jovem velha nova rica pobre livre presa solta cheia vazia '+
+      'aberta fechada limpa suja quente fria gelada molhada seca dura mole leve pesada clara escura '+
+      'publico privada nacional regional local social cultural natural geral especial principal fundamental '+
+      'essencial potencial inicial oficial judicial policial militar popular particular similar familiar regular '+
+      'cidade verdade liberdade sociedade universidade qualidade quantidade atividade realidade necessidade oportunidade '+
+      'responsabilidade criatividade curiosidade felicidade idade vontade saudade amizade igualdade diversidade comunidade '+
+      'autoridade capacidade facilidade dificuldade momento documento conhecimento comportamento movimento nascimento casamento '+
+      'pagamento tratamento equipamento departamento apartamento fundamento argumento instrumento experimento procedimento '+
+      'atendimento relacionamento planejamento investimento treinamento reconhecimento estabelecimento cumprimento sofrimento '+
+      'turismo jornalismo feminismo machismo racismo capitalismo socialismo comunismo cristianismo '+
+      'jornalista artista turista dentista motorista eletricista economista cientista especialista protagonista '+
+      'famoso gostoso perigoso cuidadoso generoso curioso ansioso nervoso orgulhoso vergonhoso carinhoso amoroso poderoso '+
+      'valioso precioso delicioso maravilhoso espantoso horroroso brasileiro estrangeiro verdadeiro dinheiro banheiro '+
+      'cozinheiro engenheiro pedreiro carpinteiro jardineiro bombeiro enfermeiro professor vendedor comprador trabalhador '+
+      'morador jogador treinador coordenador administrador pesquisador desenvolvedor programador gente presente ausente '+
+      'diferente inteligente paciente cliente estudante presidente gerente assistente residente dependente independente '+
+      'suficiente eficiente deficiente consciente frequente recente permanente aparente transparente consistente resistente '+
+      'insistente persistente existente adolescente doente quente frente mente dente semente ambiente acidente incidente '+
+      'ocidente oriente continente competente exigente urgente importante interessante emocionante impressionante preocupante '+
+      'constante distante gigante elefante restaurante participante representante habitante visitante comerciante ajudante '+
+      'iniciante principiante semelhante mediante durante bastante adiante seguinte ouvinte contribuinte ponte fonte monte '+
+      'horizonte pergunta junta vento centro dentro encontro enquanto portanto entretanto encanto espanto canto tanto quanto '+
+      'santo manto recanto quinto distinto instinto recinto labirinto junto assunto conjunto presunto conta ponta pronta '+
+      'festa testa floresta palestra orquestra janela amarela panela novela escola bola cola mola sola viola gaiola sacola '+
+      'cebola cartola pistola humano urbano americano mexicano peruano colombiano venezuelano equatoriano boliviano argentino '+
+      'chileno cubano dominicano cearense paraense piauiense maranhense amapaense amazonense roraimense rondoniense brasiliense '+
+      'fluminense catarinense paranaense tocantinense sergipano alagoano pernambucano paraibano potiguar mineiro paulista carioca '+
+      'capixaba psicologia biologia sociologia tecnologia ecologia pedagogia geologia filosofia teologia mitologia '+
+      'democracia burocracia diplomacia aristocracia harmonia sinfonia economia autonomia utopia miopia '+
+      'padaria livraria papelaria maioria alegria galeria bateria loteria auditoria reitoria editoria '+
+      'categoria teoria historia memoria vitoria gloria familia mobilia farmacia copia media comedia tragedia '+
+      'cascavel alavanca branca banca franca tranca despenca arranca estanca '+
+      'sutil juvenil infantil civil servil hostil gentil brutal total final geral normal formal legal real social local atual '+
+      'especial principal natural cultural profissional pessoal nacional internacional regional municipal estadual federal central '+
+      'capital hospital animal material industrial comercial residencial educacional ambiental fundamental essencial potencial '+
+      'inicial oficial judicial policial militar popular particular similar familiar regular singular plural solar lunar polar '+
+      'circular retangular triangular perpendicular horizontal vertical diagonal transversal').split(' ');
+    const vocabularioExtra=('sobre dele dela minha meu sua seu nossa nosso suas seus minhas meus nossas nossos '+
+      'precisa precisam precisava ajuda ajudam ajudou explicou explica explicam deve devem devia pode podem quer querem '+
+      'sabe sabem faz fazem diz dizem vai vem tem esta estao estava era eram foi foram tinha tinham havia fica ficam ficou '+
+      'mora moram morou gosta gostam gostou acha acham achou pensa pensam pensou acredita acreditam espera esperam esperou '+
+      'lembra lembram lembrou esquece esquecem esqueceu entende entendem entendeu mostra mostram mostrou apresenta apresentam '+
+      'representa representam significa significam acontece acontecem aconteceu existe existem existiu parece parecem pareceu '+
+      'torna tornam tornou muda mudam mudou melhora melhoram melhorou piora pioram piorou aumenta aumentam aumentou '+
+      'diminui diminuem diminuiu cresce crescem cresceu cai caem caiu sobe sobem subiu desce descem desceu corre correm correu '+
+      'anda andam andou nada nadam nadou voa voam voou dorme dormem dormiu acorda acordam acordou come comem comeu bebe bebem '+
+      'bebeu brinca brincam brincou joga jogam jogou canta cantam cantou ri riem riu chora choram chorou sorri sorriem sorriu '+
+      'grita gritam gritou conversa conversam conversou discute discutem discutiu concorda concordam concordou discorda '+
+      'discordam discordou trabalha trabalham trabalhou estuda estudam estudou aprende aprendem aprendeu ensina ensinam '+
+      'ensinou escreve escrevem escreveu le leem leu conta contam contou compra compram comprou vende vendem vendeu paga '+
+      'pagam pagou recebe recebem recebeu envia enviam enviou traz trazem trouxe leva levam levou abre abrem abriu fecha '+
+      'fecham fechou termina terminam terminou continua continuam continuou para param parou segue seguem seguiu volta voltam '+
+      'voltou chega chegam chegou sai saem saiu entra entram entrou passa passam passou ama amam amou odeia odeiam odiou '+
+      'prefere preferem preferiu tenta tentam tentou consegue conseguem conseguiu deixa deixam deixou coloca colocam colocou '+
+      'tira tiram tirou pega pegam pegou solta soltam soltou segura seguram segurou cuida cuidam cuidou protege protegem '+
+      'protegeu respeita respeitam respeitou valoriza valorizam valorizou reconhece reconhecem reconheceu '+
+      'concordo discordo acho penso acredito espero lembro entendo explico mostro apresento represento existo torno mudo '+
+      'melhoro pioro aumento diminuo corro ando nado durmo acordo como bebo brinco canto choro grito converso discuto '+
+      'trabalho estudo aprendo ensino escrevo leio conto compro vendo pago recebo envio trago levo abro fecho termino '+
+      'continuo paro sigo volto chego saio entro fico passo gosto amo odeio prefiro tento consigo deixo coloco tiro pego '+
+      'solto seguro ajudo cuido protejo respeito valorizo preciso quero posso sei faco digo vou venho tenho estou sou '+
+      'desenvolver investir resolver essa esse isso esta este isto aquela aquele aquilo aquelas aqueles esporte esportes '+
+      'carta parque quintal cachorro errada certa tonta pronta carta envelope pacote caixa sacola cesta garrafa copo prato '+
+      'colher garfo faca panela fogao geladeira armario sofa cama travesseiro cobertor toalha sabonete shampoo escova '+
+      'espelho cortina tapete sofa poltrona estante prateleira gaveta cofre carteira documento certidao passaporte '+
+      'contrato recibo boleto fatura salario desconto imposto taxa juros emprestimo financiamento investimento poupanca '+
+      'aposentadoria beneficio pensao ferias folga horario turno escala plantao reuniao entrevista curriculo vaga '+
+      'candidato selecao processo inscricao matricula mensalidade bolsa desconto certificado diploma formatura '+
+      'biblioteca laboratorio auditorio ginasio quadra piscina jardim praca avenida rodovia ponte tunel aeroporto '+
+      'estacao porto rodoviaria shopping cinema teatro museu igreja templo castelo palacio monumento estatua '+
+      'fazenda sitio chacara roca plantacao colheita gado cavalo vaca porco galinha pato ovelha cabra burro '+
+      'leao tigre elefante girafa zebra macaco cobra jacare tartaruga tubarao baleia golfinho polvo caranguejo '+
+      'borboleta abelha formiga mosquito aranha minhoca caracol sapo rato coelho esquilo raposa lobo urso veado '+
+      'arvore folha galho raiz tronco semente flor fruto jardim grama mato floresta selva deserto ilha peninsula '+
+      'continente oceano geleira vulcao terremoto tempestade furacao enchente seca incendio poluicao reciclagem '+
+      'lixo esgoto saneamento energia eletricidade combustivel gasolina alcool diesel gas carvao petroleo '+
+      'ferro aco cobre aluminio plastico vidro madeira pedra tijolo cimento areia tinta papel tecido couro '+
+      'ouro prata bronze diamante cristal perola rubi esmeralda safira topazio ametista turquesa coral marfim').split(' ');
+    const semAcento=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const conhecido=new Map();
+    function registrar(p){
+      conhecido.set(semAcento(p),p);
+      let plural=null;
+      if(/al$/.test(p)) plural=p.slice(0,-2)+'ais';
+      else if(/el$/.test(p)) plural=p.slice(0,-2)+'eis';
+      else if(/m$/.test(p)) plural=p.slice(0,-1)+'ns';
+      else if(/[rz]$/.test(p)) plural=p+'es';
+      else if(/[aeiouáéíóúâêôãõ]$/.test(p)) plural=p+'s';
+      if(plural) conhecido.set(semAcento(plural),plural);
+      if(/os$/.test(p)){
+        const fem=p.slice(0,-2)+'a';
+        conhecido.set(semAcento(fem),fem);
+        conhecido.set(semAcento(fem+'s'),fem+'s');
+      } else if(/o$/.test(p)){
+        const fem=p.slice(0,-1)+'a';
+        conhecido.set(semAcento(fem),fem);
+        conhecido.set(semAcento(fem+'s'),fem+'s');
+      }
+    }
+    for(const p of vocabulario) registrar(p);
+    for(const p of vocabularioExtra) registrar(p);
+    for(const p of Object.values(trocas)) for(const q of p.split(' ')) registrar(q);
+    function distancia(a,b){
+      if(Math.abs(a.length-b.length)>2) return 99;
+      const d=[];
+      for(let i=0;i<=a.length;i++){ d.push([i]); }
+      for(let j=1;j<=b.length;j++) d[0][j]=j;
+      for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++){
+        d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+        if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+      }
+      return d[a.length][b.length];
+    }
+    const dicionario=new Map();
+    const dicionarioSemAcento=new Map();
+    if(typeof DICIONARIO_PT!=='undefined'){
+      DICIONARIO_PT.split(' ').forEach((palavra,indice)=>{
+        dicionario.set(palavra,indice);
+        const simples=semAcento(palavra);
+        if(!dicionarioSemAcento.has(simples)) dicionarioSemAcento.set(simples,palavra);
+      });
+    }
+    const cacheCorrecao=new Map();
+    const alfabeto='abcdefghijklmnopqrstuvwxyzáéíóúâêôãõç';
+    function edicoes(palavra){
+      const resultado=new Set();
+      for(let i=0;i<palavra.length;i++) resultado.add(palavra.slice(0,i)+palavra.slice(i+1));
+      for(let i=0;i<palavra.length-1;i++) resultado.add(palavra.slice(0,i)+palavra[i+1]+palavra[i]+palavra.slice(i+2));
+      for(let i=0;i<palavra.length;i++) for(const letra of alfabeto) resultado.add(palavra.slice(0,i)+letra+palavra.slice(i+1));
+      for(let i=0;i<=palavra.length;i++) for(const letra of alfabeto) resultado.add(palavra.slice(0,i)+letra+palavra.slice(i));
+      return resultado;
+    }
+    function melhorCandidata(candidatas,original){
+      let melhor=null,melhorIndice=Infinity,melhorPrefixo=-1;
+      for(const candidata of candidatas){
+        const indice=dicionario.get(candidata);
+        if(indice===undefined) continue;
+        let prefixo=0;
+        while(prefixo<original.length && prefixo<candidata.length && original[prefixo]===candidata[prefixo]) prefixo++;
+        if(prefixo>melhorPrefixo || (prefixo===melhorPrefixo && indice<melhorIndice)){
+          melhorPrefixo=prefixo; melhorIndice=indice; melhor=candidata;
+        }
+      }
+      return melhor;
+    }
+    function manterCaixa(original,novo){
+      if(original===original.toUpperCase() && original.length>1) return novo.toUpperCase();
+      if(original[0]===original[0].toUpperCase()) return novo[0].toUpperCase()+novo.slice(1);
+      return novo;
+    }
+    function corrigirPalavra(palavra){
+      const chave=palavra.toLowerCase();
+      if(trocas[chave]) return manterCaixa(palavra,trocas[chave]);
+      if(excecoes.has(chave)) return palavra;
+      const simples=semAcento(chave);
+      if(chave!==simples) return palavra;
+      if(dicionario.has(chave)) return palavra;
+      if(cacheCorrecao.has(chave)) return manterCaixa(palavra,cacheCorrecao.get(chave));
+      let corrigida=null;
+      for(const [final,certo,minimo] of regras){
+        if(chave.length>=minimo && simples.endsWith(final)){
+          corrigida=chave.slice(0,chave.length-final.length)+certo;
+          break;
+        }
+      }
+      if(!corrigida && !dicionario.has(simples) && dicionarioSemAcento.has(simples)){
+        corrigida=dicionarioSemAcento.get(simples);
+      }
+      if(!corrigida && conhecido.has(simples)) corrigida=conhecido.get(simples);
+      if(!corrigida && chave.length>=3 && dicionario.size){
+        corrigida=melhorCandidata(edicoes(chave),chave);
+        if(!corrigida && chave.length>=8){
+          const candidatas=new Set();
+          for(const edicao of edicoes(chave)){
+            for(const segunda of edicoes(edicao)){
+              if(dicionario.has(segunda)) candidatas.add(segunda);
+            }
+          }
+          corrigida=melhorCandidata(candidatas,chave);
+        }
+      }
+      if(!corrigida) corrigida=palavra.toLowerCase();
+      cacheCorrecao.set(chave,corrigida);
+      return manterCaixa(palavra,corrigida);
+    }
+
+    // crase, concordância verbal/nominal e gênero de substantivos comuns
+    function craseEConcordancia(texto){
+      let t=texto;
+      const fem='escola|praia|faculdade|universidade|empresa|cidade|feira|igreja|biblioteca|farmácia|farmacia|padaria|loja|aula|reunião|reuniao|festa|consulta|entrevista|prova|formatura|missa|praça|praca|rua|secretaria|diretoria|gerência|gerencia|recepção|recepcao';
+      t=t.replace(new RegExp('\\b(vou|vai|vamos|vão|vao|fui|foi|fomos|foram|cheguei|chegou|chegamos|chegaram|voltei|voltou|voltamos|voltaram|corri|correu|corremos|correram|ando|anda|andamos|andam|andei|andou|passo|passa|passamos|passam|passei|passou|ligo|liga|ligamos|ligam|liguei|ligou|respondo|responde|respondemos|respondem|respondi|respondeu|obedeço|obedece|obedecemos|obedecem|assisto|assiste|assistimos|assistem|assisti|assistiu|refiro|refere|referimos|referem|dedico|dedica|dedicamos|dedicam|entrego|entrega|entregamos|entregam|entreguei|entregou|apresento|apresenta|apresentamos|apresentam|apresentei|apresentou) a ('+fem+')\\b','gi'),'$1 à $2');
+      t=t.replace(/\b(devido|graças|gracas|junto|frente|quanto|referente|relativo|relativa|ligado|ligada|conectado|conectada|acostumado|acostumada|habituado|habituada|próximo|proximo|próxima|proxima) a ([A-Za-zÀ-ÿ]+)/gi,(m,a,b)=>{
+        const femininas=new Set(('escola praia faculdade universidade empresa cidade feira igreja biblioteca farmácia farmacia padaria loja aula reunião reuniao festa consulta entrevista prova formatura missa praça praca rua secretaria diretoria gerência gerencia recepção recepcao educação educacao saúde saude família familia sociedade cultura leitura tecnologia internet violência violencia desigualdade chuva ajuda questão questao solução solucao situação situacao população populacao informação informacao opinião opiniao conclusão conclusao introdução introducao redação redacao lição licao').split(' '));
+        const palavra=b.toLowerCase();
+        const excecoesCrase=new Set('problema dia mapa tema sistema programa clima planeta cometa poeta atleta artista jornalista turista dentista motorista economista cientista especialista protagonista feminista machista racista capitalista socialista comunista'.split(' '));
+        const feminina=femininas.has(palavra) || (!excecoesCrase.has(palavra) && /(a|ção|dade|gem|ice|ez|ude|ie|ia)$/.test(palavra));
+        return feminina ? a+' à '+b : m;
+      });
+      t=t.replace(/\bem relação a\b/gi,'em relação à');
+      t=t.replace(/\bem relacao a\b/gi,'em relação à');
+      t=t.replace(/\ba medida que\b/gi,'à medida que');
+      t=t.replace(/\b(chegou|chegaram|cheguei|chegamos|vou|vai|vamos|vão|vao|fui|foi|fomos|foram|trabalho|trabalha|trabalhamos|trabalham|estudo|estuda|estudamos|estudam|acordo|acorda|acordamos|acordam) a (noite|tarde)\b/gi,'$1 à $2');
+      t=t.replace(/\b a (aquele|aquela|aquilo|aqueles|aquelas)\b/gi,' à$1');
+      const femPlural='aulas|escolas|praias|empresas|cidades|lojas|reuniões|reunioes|festas|provas|consultas|entrevistas|faculdades|universidades|igrejas|bibliotecas|padarias|feiras|praças|pracas|ruas';
+      t=t.replace(new RegExp('\\b(vou|vai|vamos|vão|vao|fui|foi|fomos|foram|cheguei|chegou|chegamos|chegaram|voltei|voltou|voltamos|voltaram|assisto|assiste|assistimos|assistem|assisti|assistiu) as ('+femPlural+')\\b','gi'),'$1 às $2');
+      // concordância verbal por pessoa
+      const verbos={
+        eu:{foi:'fui',vai:'vou',tem:'tenho',quer:'quero',pode:'posso',sabe:'sei',faz:'faço',diz:'digo',vem:'venho','está':'estou',esta:'estou',gosta:'gosto',precisa:'preciso',estuda:'estudo',trabalha:'trabalho',mora:'moro',vive:'vivo',come:'como',bebe:'bebo',brinca:'brinco',joga:'jogo',canta:'canto','dança':'danço',chora:'choro',conversa:'converso',discute:'discuto',concorda:'concordo',discorda:'discordo',ajuda:'ajudo',cuida:'cuido',protege:'protejo',respeita:'respeito',valoriza:'valorizo',reconhece:'reconheço',acredita:'acredito',espera:'espero',lembra:'lembro',esquece:'esqueço',entende:'entendo',explica:'explico',mostra:'mostro',apresenta:'apresento',representa:'represento',significa:'significo',acontece:'aconteço',existe:'existo',parece:'pareço',torna:'torno',muda:'mudo',melhora:'melhoro',piora:'pioro',aumenta:'aumento',diminui:'diminuo',cresce:'cresço',cai:'caio',sobe:'subo',desce:'desço',corre:'corro',anda:'ando',nada:'nado',voa:'voo',dorme:'durmo',acorda:'acordo',compra:'compro',vende:'vendo',paga:'pago',recebe:'recebo',envia:'envio',traz:'trago',leva:'levo',abre:'abro',fecha:'fecho','começa':'começo',termina:'termino',continua:'continuo',para:'paro',segue:'sigo',volta:'volto',chega:'chego',sai:'saio',entra:'entro',fica:'fico',passa:'passo',ama:'amo',odeia:'odeio',prefere:'prefiro',tenta:'tento',consegue:'consigo',deixa:'deixo',coloca:'coloco',tira:'tiro',pega:'pego',solta:'solto',segura:'seguro'},
+        ele:{quero:'quer',posso:'pode',sei:'sabe','faço':'faz',digo:'diz',venho:'vem',estou:'está',vou:'vai',tenho:'tem',fui:'foi',gosto:'gosta',preciso:'precisa',estudo:'estuda',trabalho:'trabalha',moro:'mora',vivo:'vive',como:'come',bebo:'bebe',brinco:'brinca',jogo:'joga',canto:'canta','danço':'dança',choro:'chora',converso:'conversa',discuto:'discute',concordo:'concorda',discordo:'discorda',ajudo:'ajuda',cuido:'cuida',protejo:'protege',respeito:'respeita',valorizo:'valoriza','reconheço':'reconhece',acredito:'acredita',espero:'espera',lembro:'lembra','esqueço':'esquece',entendo:'entende',explico:'explica',mostro:'mostra',apresento:'apresenta',represento:'representa',significo:'significa',aconteço:'acontece',existo:'existe',pareço:'parece',torno:'torna',mudo:'muda',melhoro:'melhora',pioro:'piora',aumento:'aumenta',diminuo:'diminui',cresço:'cresce',caio:'cai',subo:'sobe',desço:'desce',corro:'corre',ando:'anda',nado:'nada',voo:'voa',durmo:'dorme',acordo:'acorda',compro:'compra',vendo:'vende',pago:'paga',recebo:'recebe',envio:'envia',trago:'traz',levo:'leva',abro:'abre',fecho:'fecha',começo:'começa',termino:'termina',continuo:'continua',paro:'para',sigo:'segue',volto:'volta',chego:'chega',saio:'sai',entro:'entra',fico:'fica',passo:'passa',amo:'ama',odeio:'odeia',prefiro:'prefere',tento:'tenta',consigo:'consegue',deixo:'deixa',coloco:'coloca',tiro:'tira',pego:'pega',solto:'solta',seguro:'segura'},
+        nos:{foi:'fomos',vai:'vamos',tem:'temos',quer:'queremos',pode:'podemos',sabe:'sabemos',faz:'fazemos',diz:'dizemos',vem:'vimos','está':'estamos',esta:'estamos',era:'éramos',tinha:'tínhamos',gosta:'gostamos',precisa:'precisamos',estuda:'estudamos',trabalha:'trabalhamos',mora:'moramos',vive:'vivemos',come:'comemos',bebe:'bebemos',brinca:'brincamos',joga:'jogamos',canta:'cantamos','dança':'dançamos',chora:'choramos',conversa:'conversamos',discute:'discutimos',concorda:'concordamos',discorda:'discordamos',ajuda:'ajudamos',cuida:'cuidamos',protege:'protegemos',respeita:'respeitamos',valoriza:'valorizamos',reconhece:'reconhecemos',acredita:'acreditamos',espera:'esperamos',lembra:'lembramos',esquece:'esquecemos',entende:'entendemos',explica:'explicamos',mostra:'mostramos',apresenta:'apresentamos',representa:'representamos',significa:'significamos',acontece:'acontecemos',existe:'existimos',parece:'parecemos',torna:'tornamos',muda:'mudamos',melhora:'melhoramos',piora:'pioramos',aumenta:'aumentamos',diminui:'diminuímos',cresce:'crescemos',cai:'caímos',sobe:'subimos',desce:'descemos',corre:'corremos',anda:'andamos',nada:'nadamos',voa:'voamos',dorme:'dormimos',acorda:'acordamos',compra:'compramos',vende:'vendemos',paga:'pagamos',recebe:'recebemos',envia:'enviamos',traz:'trazemos',leva:'levamos',abre:'abrimos',fecha:'fechamos','começa':'começamos',termina:'terminamos',continua:'continuamos',para:'paramos',segue:'seguimos',volta:'voltamos',chega:'chegamos',sai:'saímos',entra:'entramos',fica:'ficamos',passa:'passamos',ama:'amamos',odeia:'odiamos',prefere:'preferimos',tenta:'tentamos',consegue:'conseguimos',deixa:'deixamos',coloca:'colocamos',tira:'tiramos',pega:'pegamos',solta:'soltamos',segura:'seguramos'},
+        eles:{foi:'foram',vai:'vão',tem:'têm',quer:'querem',pode:'podem',sabe:'sabem',faz:'fazem',diz:'dizem',vem:'vêm','está':'estão',esta:'estão',era:'eram',tinha:'tinham',gosta:'gostam',precisa:'precisam',estuda:'estudam',trabalha:'trabalham',mora:'moram',vive:'vivem',come:'comem',bebe:'bebem',brinca:'brincam',joga:'jogam',canta:'cantam','dança':'dançam',chora:'choram',conversa:'conversam',discute:'discutem',concorda:'concordam',discorda:'discordam',ajuda:'ajudam',cuida:'cuidam',protege:'protegem',respeita:'respeitam',valoriza:'valorizam',reconhece:'reconhecem',acredita:'acreditam',espera:'esperam',lembra:'lembram',esquece:'esquecem',entende:'entendem',explica:'explicam',mostra:'mostram',apresenta:'apresentam',representa:'representam',significa:'significam',acontece:'acontecem',existe:'existem',parece:'parecem',torna:'tornam',muda:'mudam',melhora:'melhoram',piora:'pioram',aumenta:'aumentam',diminui:'diminuem',cresce:'crescem',cai:'caem',sobe:'sobem',desce:'descem',corre:'correm',anda:'andam',nada:'nadam',voa:'voam',dorme:'dormem',acorda:'acordam',compra:'compram',vende:'vendem',paga:'pagam',recebe:'recebem',envia:'enviam',traz:'trazem',leva:'levam',abre:'abrem',fecha:'fecham','começa':'começam',termina:'terminam',continua:'continuam',para:'param',segue:'seguem',volta:'voltam',chega:'chegam',sai:'saem',entra:'entram',fica:'ficam',passa:'passam',ama:'amam',odeia:'odeiam',prefere:'preferem',tenta:'tentam',consegue:'conseguem',deixa:'deixam',coloca:'colocam',tira:'tiram',pega:'pegam',solta:'soltam',segura:'seguram'},
+        agente:{foram:'foi','vão':'vai',vao:'vai','têm':'tem',teem:'tem',querem:'quer',podem:'pode',sabem:'sabe',fazem:'faz',dizem:'diz','vêm':'vem',veem:'vem','estão':'está',estao:'está',eram:'era',tinham:'tinha',gostam:'gosta',precisam:'precisa',estudam:'estuda',trabalham:'trabalha',moram:'mora',vivem:'vive',comem:'come',bebem:'bebe',brincam:'brinca',jogam:'joga',cantam:'canta','dançam':'dança',choram:'chora',conversam:'conversa',discutem:'discute',concordam:'concorda',discordam:'discorda',ajudam:'ajuda',cuidam:'cuida',protegem:'protege',respeitam:'respeita',valorizam:'valoriza',reconhecem:'reconhece',acreditam:'acredita',esperam:'espera',lembram:'lembra',esquecem:'esquece',entendem:'entende',explicam:'explica',mostram:'mostra',apresentam:'apresenta',representam:'representa',significam:'significa',acontecem:'acontece',existem:'existe',parecem:'parece',tornam:'torna',mudam:'muda',melhoram:'melhora',pioram:'piora',aumentam:'aumenta',diminuem:'diminui',crescem:'cresce',caem:'cai',sobem:'sobe',descem:'desce',correm:'corre',andam:'anda',nadam:'nada',voam:'voa',dormem:'dorme',acordam:'acorda',compram:'compra',vendem:'vende',pagam:'paga',recebem:'recebe',enviam:'envia',trazem:'traz',levam:'leva',abrem:'abre',fecham:'fecha','começam':'começa',terminam:'termina',continuam:'continua',param:'para',seguem:'segue',voltam:'volta',chegam:'chega',saem:'sai',entram:'entra',ficam:'fica',passam:'passa',amam:'ama',odeiam:'odeia',preferem:'prefere',tentam:'tenta',conseguem:'consegue',deixam:'deixa',colocam:'coloca',tiram:'tira',pegam:'pega',soltam:'solta',seguram:'segura'}
+      };
+      const sujeitos=[['eu',verbos.eu],['ele|ela|você|voce',verbos.ele],['nós|nos',verbos.nos],['eles|elas|vocês|voces',verbos.eles],['a gente',verbos.agente]];
+      for(const [sujeito,mapa] of sujeitos){
+        t=t.replace(new RegExp('(?<![A-Za-zÀ-ÿ])('+sujeito+')\\s+([A-Za-zÀ-ÿ]+)(?![A-Za-zÀ-ÿ])','gi'),(m,s,v)=>{
+          const certo=mapa[v.toLowerCase()];
+          if(!certo) return m;
+          const sujeitoCerto={'nos':'nós','voce':'você','voces':'vocês'}[s.toLowerCase()]||s;
+          return sujeitoCerto+' '+certo;
+        });
+      }
+      // sujeito plural (os/as + substantivo) com verbo no singular
+      t=t.replace(/(?<![A-Za-zÀ-ÿ])(os|as)\s+([A-Za-zÀ-ÿ]+)\s+([A-Za-zÀ-ÿ]+)(?![A-Za-zÀ-ÿ])/gi,(m,art,sub,verbo)=>{
+        const certo=verbos.eles[verbo.toLowerCase()];
+        return certo ? art+' '+sub+' '+certo : m;
+      });
+      // gênero: artigo/pronome combinando com substantivos comuns
+      const femininos=new Set(('casa escola cidade rua praia empresa loja feira igreja biblioteca farmácia padaria aula reunião festa consulta entrevista prova formatura praça família criança mulher pessoa gente vida morte noite tarde semana comida fruta salada carne roupa camisa calça saia bolsa chave bicicleta página notícia revista televisão lei justiça polícia saúde doença educação cultura sociedade comunidade questão resposta pergunta forma maneira parte frente esquerda direita leitura escrita língua matemática história geografia ciência arte música foto bola floresta montanha estrela chuva terra água cabeça boca orelha perna pele mão solução situação população informação opinião conclusão introdução redação lição violência desigualdade leitura tecnologia internet').split(' '));
+      const masculinos=new Set(('livro caderno aluno professor trabalho emprego dinheiro banco preço mercado bairro estado mundo tempo dia mês ano problema governo texto filme jogo campo rio mar lago céu sol vento fogo ar pão leite café suco arroz feijão bolo doce sal açúcar pai filho irmão amigo homem olho nariz cabelo pé braço dedo corpo coração sangue osso vestido sapato chapéu relógio óculos carro ônibus trem avião barco telefone computador site programa sistema jornal rádio direito hospital médico remédio ensino conhecimento desenvolvimento crescimento fato início fim meio centro lado lugar ponto momento caso tipo jeito exemplo pensamento desejo sonho medo amor ódio orgulho esporte desemprego').split(' '));
+      const paraFeminino={o:'a',um:'uma',esse:'essa',este:'esta',aquele:'aquela',meu:'minha',seu:'sua',nosso:'nossa',do:'da',no:'na',ao:'à',pelo:'pela'};
+      const paraMasculino={a:'o',uma:'um',essa:'esse',esta:'este',aquela:'aquele',minha:'meu',sua:'seu',nossa:'nosso',da:'do',na:'no','à':'ao',pela:'pelo'};
+      t=t.replace(/(?<![A-Za-zÀ-ÿ])(o|um|esse|este|aquele|meu|seu|nosso|do|no|ao|pelo)\s+([A-Za-zÀ-ÿ]+)(?![A-Za-zÀ-ÿ])/gi,(m,art,sub)=>{
+        return femininos.has(sub.toLowerCase()) ? manterCaixa(m,paraFeminino[art.toLowerCase()])+' '+sub : m;
+      });
+      t=t.replace(/(?<![A-Za-zÀ-ÿ])(a|uma|essa|esta|aquela|minha|sua|nossa|da|na|à|pela)\s+([A-Za-zÀ-ÿ]+)(?![A-Za-zÀ-ÿ])/gi,(m,art,sub)=>{
+        return masculinos.has(sub.toLowerCase()) ? manterCaixa(m,paraMasculino[art.toLowerCase()])+' '+sub : m;
+      });
+      // número: substantivo plural com adjetivo singular e o contrário
+      const adjetivos={bonito:'bonitos',bonita:'bonitas',novo:'novos',nova:'novas',velho:'velhos',velha:'velhas',grande:'grandes',pequeno:'pequenos',pequena:'pequenas',alto:'altos',alta:'altas',baixo:'baixos',baixa:'baixas',feliz:'felizes',triste:'tristes',cansado:'cansados',cansada:'cansadas',doente:'doentes',forte:'fortes',fraco:'fracos',fraca:'fracas','rápido':'rápidos','rápida':'rápidas',lento:'lentos',lenta:'lentas','fácil':'fáceis','difícil':'difíceis',importante:'importantes','necessário':'necessários','necessária':'necessárias','possível':'possíveis','impossível':'impossíveis',diferente:'diferentes',igual:'iguais',certo:'certos',certa:'certas',errado:'errados',errada:'erradas',jovem:'jovens',feio:'feios',feia:'feias',rico:'ricos',rica:'ricas',pobre:'pobres',livre:'livres',cheio:'cheios',cheia:'cheias',vazio:'vazios',vazia:'vazias',aberto:'abertos',aberta:'abertas',fechado:'fechados',fechada:'fechadas',limpo:'limpos',limpa:'limpas',sujo:'sujos',suja:'sujas',quente:'quentes',frio:'frios',fria:'frias',claro:'claros',clara:'claras',escuro:'escuros',escura:'escuras','público':'públicos','pública':'públicas',privado:'privados',privada:'privadas',nacional:'nacionais',regional:'regionais',local:'locais',social:'sociais',cultural:'culturais',natural:'naturais',geral:'gerais',especial:'especiais',principal:'principais',fundamental:'fundamentais',essencial:'essenciais',inicial:'iniciais',oficial:'oficiais',militar:'militares',popular:'populares',familiar:'familiares',regular:'regulares'};
+      const adjetivosPlural={};
+      for(const [singular,plural] of Object.entries(adjetivos)) adjetivosPlural[plural]=singular;
+      const partes=t.split(/(\s+)/);
+      let anterior=null;
+      for(let i=0;i<partes.length;i++){
+        const palavra=partes[i];
+        if(!/^[A-Za-zÀ-ÿ]+$/.test(palavra)) continue;
+        const minuscula=palavra.toLowerCase();
+        if(anterior){
+          if(anterior.endsWith('s') && adjetivos[minuscula] && !/^(mas|mais|menos|depois|antes|através|atraves)$/.test(anterior)){
+            partes[i]=manterCaixa(palavra,adjetivos[minuscula]);
+          }else if(!anterior.endsWith('s') && adjetivosPlural[minuscula]){
+            partes[i]=manterCaixa(palavra,adjetivosPlural[minuscula]);
+          }
+        }
+        anterior=partes[i].toLowerCase();
+      }
+      t=partes.join('');
+      return t;
+    }
+
+    return function(texto){
+    let t=texto;
+    const padroes=[
+      [/\beu foi\b/gi,'eu fui'],[/\beu vai\b/gi,'eu vou'],[/\beu tem\b/gi,'eu tenho'],
+      [/\bnos foi\b/gi,'nós fomos'],[/\bnós foi\b/gi,'nós fomos'],
+      [/\b(eles|elas) foi\b/gi,'$1 foram'],[/\b(ele|ela) foram\b/gi,'$1 foi'],
+      [/\ba gente foram\b/gi,'a gente foi'],[/\bvoces foi\b/gi,'vocês foram'],
+      [/\ba jente\b/gi,'a gente'],[/\bnos (fomos|precisamos|temos|vamos|estamos|somos|queremos|podemos|sabemos|fazemos|estavamos)\b/gi,'nós $1'],[/\bde manha\b/gi,'de manhã'],[/\bda manha\b/gi,'da manhã'],
+      [/\b(eles|elas|vocês|voces) teem\b/gi,'$1 têm'],[/\b(pessoas|eles|elas|vocês|voces) tem\b/gi,'$1 têm'],[/\b(pessoas|eles|elas|vocês|voces) (não|nao) tem\b/gi,'$1 não têm'],[/\b(eles|elas) vem\b/gi,'$1 vêm'],
+      [/\bpara mim ([a-záéíóúâêôãõç]+r)\b/gi,'para eu $1'],
+      [/\bpra mim ([a-záéíóúâêôãõç]+r)\b/gi,'para eu $1'],
+      [/\bfazem (\d+|dois|três|tres|quatro|cinco|seis|sete|oito|nove|dez) anos\b/gi,'faz $1 anos'],
+      [/\b(ele|ela|você|voce|isso|tudo|quem) esta\b/gi,'$1 está'],
+      [/\besta (feliz|triste|doente|cansado|cansada|pronto|pronta|certo|errado|bem|mal|aqui|ali|lá|muito|mais|menos|sendo|fazendo|indo|vindo|trabalhando|estudando|acontecendo|melhorando|piorando|aumentando|diminuindo|crescendo|caindo|subindo|descendo|correndo|andando|dormindo|comendo|bebendo|brincando|jogando|cantando|chorando|conversando)\b/gi,'está $1'],
+      [/\b(ele|ela|dele|dela|isso|tudo|quem|qual|quais|como|onde|quando) e\b/gi,'$1 é'],
+      [/\b(porque|por que) e\b/gi,'$1 é'],
+      [/\b(o problema|a solução|a solucao|a questão|a questao|a educação|a educacao|a saúde|a saude|a leitura|a tecnologia|a internet|o governo|a escola|a família|a familia|a sociedade|a cultura|o esporte|a violência|a violencia|a desigualdade|o desemprego) e\b/gi,'$1 é']
+    ];
+    for(const [padrao,novo] of padroes){
+      t=t.replace(padrao,(m,...grupos)=>{
+        let r=novo.replace(/\$(\d)/g,(_,n)=>grupos[Number(n)-1]||'');
+        return manterCaixa(m,r);
+      });
+    }
+    t=craseEConcordancia(t);
+    t=t.replace(/[A-Za-zÀ-ÿ]+/g,palavra=>corrigirPalavra(palavra));
+    t=craseEConcordancia(t);
+    t=t.replace(/(?<![A-Za-zÀ-ÿ])([A-Za-zÀ-ÿ]+)(\s+\1(?![A-Za-zÀ-ÿ]))+/gi,'$1');
+    t=t.replace(/[ \t]+/g,' ')
+       .replace(/\s+([,.!?;:])/g,'$1')
+       .replace(/([,.!?;:])([A-Za-zÀ-ÿ])/g,'$1 $2')
+       .replace(/\(\s+/g,'(').replace(/\s+\)/g,')');
+    t=t.replace(/(^\s*[a-zà-ÿ])|([.!?]\s+[a-zà-ÿ])|(\n\s*[a-zà-ÿ])/g,m=>m.toUpperCase());
+    // vírgula antes de conectivos de oposição/conclusão, quando ainda não há pontuação
+    t=t.replace(/([A-Za-zÀ-ÿ])\s+(mas|porém|contudo|entretanto|todavia|portanto|logo|assim)\s+/g,'$1, $2 ');
+    // vírgula depois de expressões que abrem a frase
+    t=t.replace(/(^|[.!?]\s+)(Por exemplo|Além disso|No entanto|Por isso|Dessa forma|Desse modo|Em primeiro lugar|Primeiramente|Inicialmente|Finalmente|Por fim|Em conclusão|Diante disso|Nesse sentido|Por outro lado)\s+(?=[A-Za-zÀ-ÿ])/g,'$1$2, ');
+    // ponto final ou interrogação no fim, se a frase estiver completa e sem pontuação
+    const aparado=t.trimEnd();
+    if(aparado && /[A-Za-zÀ-ÿ0-9]$/.test(aparado) && aparado.split(/\s+/).length>=3){
+      const ultimaFrase=aparado.split(/[.!?\n]/).pop().trim().toLowerCase();
+      const pergunta=/^(quem|qual|quais|como|onde|quando|por que|o que|quanto|quanta|quantos|quantas)\b/.test(ultimaFrase);
+      t=aparado+(pergunta?'?':'.');
+    }
+    return t;
+    };
+  })();
+
+  function aplicarCorrecoes(texto, matches){
+    let corrigido='', ultimo=0;
+    const ordenadas=[...(matches||[])].sort((a,b)=>a.offset-b.offset);
+    for(const m of ordenadas){
+      const sugestao=m.replacements && m.replacements[0] && m.replacements[0].value;
+      if(sugestao===undefined || m.offset<ultimo) continue;
+      corrigido+=texto.slice(ultimo,m.offset)+sugestao;
+      ultimo=m.offset+m.length;
+    }
+    return corrigido+texto.slice(ultimo);
+  }
+
+  async function corrigir(){
+    const texto=entrada.value;
+    const minhaSequencia=++sequencia;
+    if(!texto.trim()){ saida.value=''; status.textContent=''; return; }
+    if(requisicaoAtual) requisicaoAtual.abort();
+    requisicaoAtual=new AbortController();
+    const limite=setTimeout(()=>requisicaoAtual.abort(),5000);
+    status.textContent='Corrigindo...';
+    try{
+      const resposta=await fetch('https://api.languagetool.org/v2/check',{
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({text:texto,language:'pt-BR'}),
+        signal:requisicaoAtual.signal
+      });
+      clearTimeout(limite);
+      if(!resposta.ok) throw new Error('correcao');
+      const resultado=await resposta.json();
+      if(minhaSequencia!==sequencia || entrada.value!==texto) return;
+      saida.value=correcaoLocal(aplicarCorrecoes(texto,resultado.matches));
+      status.textContent=resultado.matches && resultado.matches.length
+        ? 'Correção atualizada.'
+        : 'Nenhuma correção encontrada.';
+    }catch(erro){
+      if(minhaSequencia!==sequencia || entrada.value!==texto) return;
+      saida.value=correcaoLocal(texto);
+      status.textContent='Correção básica aplicada aqui mesmo.';
+    }
+  }
+
+  entrada.addEventListener('input',()=>{
+    clearTimeout(espera); clearTimeout(esperaLocal); clearTimeout(esperaCompleta);
+    if(!entrada.value.trim()){ sequencia++; if(requisicaoAtual) requisicaoAtual.abort(); saida.value=''; status.textContent=''; return; }
+    status.textContent='Corrigindo...';
+    // enquanto a última palavra ainda está sendo digitada, ela fica como está;
+    // a correção completa entra quando ela termina ou a pessoa para de digitar
+    esperaLocal=setTimeout(()=>{
+      const texto=entrada.value;
+      const corte=texto.search(/\S+$/);
+      if(corte>0 && !/[\s.!?,;:]$/.test(texto)){
+        saida.value=correcaoLocal(texto.slice(0,corte)).replace(/[.!?]$/,'')+' '+texto.slice(corte);
+      }else{
+        saida.value=correcaoLocal(texto);
+      }
+    },120);
+    esperaCompleta=setTimeout(()=>{ saida.value=correcaoLocal(entrada.value); },600);
+    espera=setTimeout(corrigir,900);
+  });
+
+  botaoRefazer.addEventListener('click',()=>{
+    clearTimeout(espera); clearTimeout(esperaLocal); clearTimeout(esperaCompleta); sequencia++;
+    if(requisicaoAtual) requisicaoAtual.abort();
+    entrada.value=''; saida.value=''; status.textContent='';
+    entrada.focus();
+  });
+
+  botaoCopiar.addEventListener('click',async()=>{
+    if(!saida.value.trim()){ status.textContent='Ainda não há correção para copiar.'; return; }
+    try{
+      await navigator.clipboard.writeText(saida.value);
+      status.textContent='Texto corrigido copiado!';
+    }catch(erro){
+      saida.removeAttribute('readonly'); saida.select();
+      document.execCommand('copy');
+      saida.setAttribute('readonly','');
+      status.textContent='Texto corrigido copiado!';
+    }
+  });
+})();
 </script>
 <script>
 document.querySelectorAll('nav a[href^="#"]').forEach(link=>{
